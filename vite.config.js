@@ -5,5 +5,6 @@ export default defineConfig({
     plugins: [react()],
     server: {
         port: 3000, // Keeps your dev server on http://localhost:3000 },
+        base: '/eco-bites/',
     }
 });
