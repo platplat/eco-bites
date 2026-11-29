@@ -127,3 +127,70 @@ html, body {
   font-size: 0.75rem;
   border: 1px solid #e2e8f0;
 }
+
+/* LoginScreen styles (#15) */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 320px;
+  margin: 0 auto 1rem auto;
+  text-align: left;
+}
+
+.login-hint {
+  margin: 0 0 0.25rem 0;
+  color: #475569;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.account-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.account-button {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.account-button:hover {
+  background: #e2e8f0;
+}
+
+.login-label {
+  font-size: 0.85rem;
+  color: #475569;
+  font-weight: bold;
+}
+
+.login-input {
+  padding: 8px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.login-input:focus {
+  outline: 2px solid #15803D;
+  outline-offset: 1px;
+}
+
+.login-error {
+  margin: 0.25rem 0;
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
