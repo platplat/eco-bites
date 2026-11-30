@@ -194,3 +194,35 @@ html, body {
   padding: 6px 10px;
   font-size: 0.85rem;
 }
+
+/* Category pills styles (#12) */
+.category-pills {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 1rem 1rem 0 1rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.pill {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.pill:hover {
+  background: #e2e8f0;
+}
+
+.pill-active {
+  background: #15803D;
+  color: white;
+  border-color: #15803D;
+  font-weight: bold;
+}
