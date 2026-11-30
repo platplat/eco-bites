@@ -10,8 +10,8 @@ export const students = [
 
 {
  id:2,
- name: "Anie",
- username: "anie1111",
+ name: "Áine",
+ username: "aine1111",
  password: "password1111",
  claimedDrops:[],
 
