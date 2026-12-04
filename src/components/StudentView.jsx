@@ -45,7 +45,7 @@ function StudentView(props) {
         <h3>🎟️ Pickup Pass</h3>
         <p>Food: {drop.title}</p>
         <p>Location: {drop.location}</p>
-        <p>Expires at: 5:00 PM</p>
+        <p>Expires at: {new Date(drop.expiry).toLocaleString() || "Not set"}</p>
         </div>
       ))}
 
