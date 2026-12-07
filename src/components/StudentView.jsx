@@ -8,9 +8,32 @@ import { foodDrops } from "./FoodDrops";
 
 
 function StudentView(props) {
-  const drops = props.drops;
-  const onClaim = props.onClaim;
-  const claimedDrops = props.claimedDrops;
+  const [drops, setDrops] = useState(foodDrops);
+  const [claimedDrops, setClaimedDrops] = useState([]);
+
+  const handleClaim = (dropID) =>{
+    
+    const selectedDrop = drops.find(drop => drop.id === dropID);
+
+        if (!selectedDrop || selectedDrop.quantity <= 0) {
+      return;
+    }
+    
+    setClaimedDrops(prev => [...prev, selectedDrop]);
+
+    setDrops(prevDrops =>
+      prevDrops.map(drop =>
+        drop.id === dropID
+        /*
+          Check if the food ID matches.
+          If true, decrease quantity by 1.
+          Otherwise, keep the original data.
+        */
+        ?{...drop,quantity: drop.quantity -1}
+        :drop
+      )
+    );
+  };
 
   return (
   <div className="app-container">
@@ -34,7 +57,7 @@ function StudentView(props) {
           <FoodCard 
           key={drop.id} 
           drop={drop} 
-          onClaim ={onClaim}
+          onClaim ={() => handleClaim(drop.id)}
           />
         ))}
       </div>
