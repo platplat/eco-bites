@@ -10,6 +10,19 @@ function ProviderView(props) {
   const [quantity, setQuantity] = useState("");
   const [expiry, setExpiry] = useState("");
   const [dietaryTags, setDietaryTags] = useState([]);
+  const [errors, setErrors] = useState({});
+
+function handleValidate() {
+  const newErrors = {};
+
+  if (!title.trim()) newErrors.title = "Food title is required.";
+  if (!location.trim()) newErrors.location = "Location is required.";
+  if (!quantity || quantity <= 0) newErrors.quantity = "Quantity must be greater than 0.";
+  if (!expiry) newErrors.expiry = "Pickup expiry is required.";
+
+  setErrors(newErrors);
+  return Object.keys(newErrors).length === 0;
+}
   
 
   return (
@@ -31,6 +44,9 @@ function ProviderView(props) {
         <div className="provider-form">
 
           <label>Food Title:</label>
+
+          {errors.title && <p className="error">{errors.title}</p>}
+
           <input
           type="text"
           value={title}
@@ -39,6 +55,9 @@ function ProviderView(props) {
           />
           
           <label>Location:</label>
+
+          {errors.location && <p className="error">{errors.location}</p>}
+
           <input
           type="text"
           value={location}
@@ -47,6 +66,8 @@ function ProviderView(props) {
           
           />
           <label>Quantity:</label>
+          {errors.quantity && <p className="error">{errors.quantity}</p>}
+
           <input
           type="number"
           value={quantity}
@@ -56,6 +77,8 @@ function ProviderView(props) {
           />
 
           <label>Pickup Expiry:</label>
+          {errors.expiry && <p className="error">{errors.expiry}</p>}
+
           <input
           type="datetime-local"
           value={expiry}
@@ -63,6 +86,11 @@ function ProviderView(props) {
           />
 
           <label>Dietary Tags:</label>
+
+          <button type="button" onClick={handleValidate}>
+            Check Form
+          </button>
+
           <label>
             <input
             type="checkbox"
@@ -118,6 +146,10 @@ function ProviderView(props) {
   />
   SpiceCoders
 </footer>
+
+<button type="button" onClick={handleValidate}>
+  Check Form
+</button>
 
 </div>
   );
