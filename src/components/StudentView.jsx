@@ -3,7 +3,6 @@ import "../styles.css";
 import ecobites_logo from "../assets/ecobites_full_logo.png";
 import spice_coders_logo from "../assets/spicecoders_icon.png";
 import FoodCard from "./FoodCard";
-import CategoryPills from "./CategoryPills";
 {/* This is commented out because it was causing an error bc of hardcoded array
   import { FoodDrops } from "./FoodDrops"; */}
 
