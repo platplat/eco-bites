@@ -3,8 +3,8 @@ import "../styles.css";
 import ecobites_logo from "../assets/ecobites_full_logo.png";
 import spice_coders_logo from "../assets/spicecoders_icon.png";
 import FoodCard from "./FoodCard";
-{/* This is commented out because it was causing an error bc of hardcoded array
-  import { FoodDrops } from "./FoodDrops"; */}
+import CategoryPills from "./CategoryPills";
+
 
 function StudentView(props) {
   const [drops] = useState([ //hardcoded data and needs to be fixed? Z
@@ -96,6 +96,12 @@ function StudentView(props) {
         <p className="no-results-message">No food drops match your search today!</p>
       ) : (
         filteredDrops.map((drop) => (
+      <CategoryPills
+        selectedCategory={selectedCategory}
+        onSelectCategory={setSelectedCategory}
+      />
+      <div className="food-list">
+        {filteredDrops.map((drop) => (
           <FoodCard key={drop.id} drop={drop} />
         ))
       )}
