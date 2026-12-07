@@ -90,21 +90,18 @@ function StudentView(props) {
       />
       </div>
 
-      <div className="food-list">
 
-      {filteredDrops.length === 0 ? (
-        <p className="no-results-message">No food drops match your search today!</p>
-      ) : (
-        filteredDrops.map((drop) => (
       <CategoryPills
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
       />
+      
       <div className="food-list">
+        
         {filteredDrops.map((drop) => (
+          
           <FoodCard key={drop.id} drop={drop} />
-        ))
-      )}
+        ))}
       </div>
     </main>
 
