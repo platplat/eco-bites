@@ -17,7 +17,7 @@ function LandingPage(props) {
 
       <button 
           className="nav-button"
-          onClick={() => props.onNavigate("student")}
+          onClick={() => props.onNavigate("login", "student")}
         >
       🎓 Student
       </button>
@@ -26,7 +26,7 @@ function LandingPage(props) {
         
       <button 
           className="nav-button"
-          onClick={() => props.onNavigate("provider")}
+          onClick={() => props.onNavigate("login", "provider")}
         >
       🥗 Provider
       </button>

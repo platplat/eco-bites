@@ -5,6 +5,7 @@ import spice_coders_logo from "../assets/spicecoders_icon.png";
 import FoodCard from "./FoodCard";
 import { foodDrops } from "./FoodDrops";
 
+import CategoryPills from "./CategoryPills";
 
 
 function StudentView(props) {
@@ -35,6 +36,20 @@ function StudentView(props) {
     );
   };
 
+  // Which pill is currently selected. "All" means show everything.
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
+  // Keep only the drops that have the selected dietary tag.
+  // We lower-case both sides so "Gluten-Free" matches "Gluten-free" in the data.
+  const filteredDrops =
+    selectedCategory === "All"
+      ? drops
+      : drops.filter((drop) =>
+          drop.dietaryTags.some(
+            (tag) => tag.toLowerCase() === selectedCategory.toLowerCase()
+          )
+        );
+
   return (
   <div className="app-container">
     <img className="header-logo" src={ecobites_logo} alt="EcoBites logo" />
@@ -52,13 +67,13 @@ function StudentView(props) {
     </nav>
 
     <main className="main-content">
+      <CategoryPills
+        selectedCategory={selectedCategory}
+        onSelectCategory={setSelectedCategory}
+      />
       <div className="food-list">
-        {drops.map((drop) => (
-          <FoodCard 
-          key={drop.id} 
-          drop={drop} 
-          onClaim ={() => handleClaim(drop.id)}
-          />
+        {filteredDrops.map((drop) => (
+          <FoodCard key={drop.id} drop={drop} onClaim ={() => handleClaim(drop.id) />
         ))}
       </div>
     </main>
