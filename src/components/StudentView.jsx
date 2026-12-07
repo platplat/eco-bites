@@ -90,10 +90,6 @@ function StudentView(props) {
       />
       </div>
 
-      <CategoryPills
-        selectedCategory={selectedCategory}
-        onSelectCategory={setSelectedCategory}
-      />
       <div className="food-list">
 
       {filteredDrops.length === 0 ? (
