@@ -9,6 +9,7 @@ import CategoryPills from "./CategoryPills";
 
 
 function StudentView(props) {
+
   const [drops, setDrops] = useState(foodDrops);
   const [claimedDrops, setClaimedDrops] = useState([]);
 
@@ -36,20 +37,30 @@ function StudentView(props) {
     );
   };
 
+  const[searchTerm, setSearchTerm] = useState(""); // State for the search term
+
   // Which pill is currently selected. "All" means show everything.
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  // Keep only the drops that have the selected dietary tag.
+  const query = searchTerm.trim().toLowerCase(); //remove spaces and lower-cases the search term for case-insensitive matching
+ // Keep only the drops that have the selected dietary tag.
   // We lower-case both sides so "Gluten-Free" matches "Gluten-free" in the data.
-  const filteredDrops =
-    selectedCategory === "All"
-      ? drops
-      : drops.filter((drop) =>
-          drop.dietaryTags.some(
-            (tag) => tag.toLowerCase() === selectedCategory.toLowerCase()
-          )
-        );
+  const filteredDrops = drops.filter((drop) => {
+    const matchesCategory = selectedCategory === "All"
+      || drop.dietaryTags.some((tag) => tag.toLowerCase() === selectedCategory.toLowerCase()
+    );
 
+    const matchesSearch = ( //search check 
+        query === "" || // nothing typed so every food drop is shown
+        drop.title.toLowerCase().includes(query) || //title contains typed the text
+        drop.providerName.toLowerCase().includes(query) || //provider name contains the typed text
+        drop.location.toLowerCase().includes(query) || //location contains the typed text
+        drop.dietaryTags.some((tag) => tag.toLowerCase().includes(query)) //any dietary tag contains the typed text
+      ); 
+
+      return matchesCategory && matchesSearch; // must pass both 
+    });
+    // made this section above nicer because it was nasty. Z
   return (
   <div className="app-container">
     <img className="header-logo" src={ecobites_logo} alt="EcoBites logo" />
@@ -66,12 +77,32 @@ function StudentView(props) {
 
     </nav>
 
+
     <main className="main-content">
+
+      <div className="search-bar">
+      <label htmlFor="food-search" className="search-label">
+        Search today's food drops by:
+      </label>
+
+      <input id="food-search"
+      type="search"
+      
+      className="search-input"
+      placeholder="Food type, location or dietary preference" // didn't include provider here as location covers that I suppose? not sure 
+      value={searchTerm}
+      onChange={(e) => setSearchTerm(e.target.value)}
+      />
+      </div>
+
+
       <CategoryPills
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
       />
+      
       <div className="food-list">
+        
         {filteredDrops.map((drop) => (
           <FoodCard key={drop.id} drop={drop} onClaim ={() => handleClaim(drop.id)} />
         ))}
