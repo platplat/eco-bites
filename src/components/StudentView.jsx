@@ -11,17 +11,23 @@ function StudentView(props) {
   const [drops, setDrops] = useState([]);
 
   // Get food drops from SupaBase backend
-  useEffect(() => {
-    supabase.from('food_drops')
-    .select('*')
-    .then(({ data, error }) => {
+  useEffect(() => { 
+    
+    async function fetchFoodDrops() {
+      const { data, error } = await supabase
+      .from('food_drops')   // FROM food_drops
+      .select('*');         // SELECT all
+      
       if (error) {
         console.error("Error fetching food drops:", error);
       } else {
-        setDrops(data || []);
-        }
-      });
-    }, []);
+        setDrops(data);     // If no error, set drops to the data retrieved
+      }
+    }
+    
+    fetchFoodDrops();
+
+  }, []);
 
   
   const[searchTerm, setSearchTerm] = useState(""); // State for the search term
