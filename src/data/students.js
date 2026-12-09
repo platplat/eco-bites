@@ -4,7 +4,9 @@ export const students = [
  name: "Zara",
  username: "zara0123",
  password: "password123",
- claimedDrops:[1,3], // ID for food drops 
+ claimedDrops:[
+    {id:1,title:"Sandwich",providerName:"Phoenix Restaurant",location:"Phoenix building", quantity:10,dietaryTags:["Vegetarian"]},
+ ], // ID for food drops 
 
 },
 

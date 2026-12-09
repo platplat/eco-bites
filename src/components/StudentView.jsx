@@ -11,7 +11,7 @@ import CategoryPills from "./CategoryPills";
 function StudentView(props) {
 
   const [drops, setDrops] = useState(foodDrops);
-  const [claimedDrops, setClaimedDrops] = useState([]);
+  const [claimedDrops, setClaimedDrops] = useState(props.user.claimedDrops);
 
   const handleClaim = (dropID) =>{
     
@@ -64,7 +64,7 @@ function StudentView(props) {
   return (
   <div className="app-container">
     <img className="header-logo" src={ecobites_logo} alt="EcoBites logo" />
-    <h2>Welcome, Student!</h2>
+    <h2>Welcome, {props.user.name}!</h2>
 
     <nav className="nav-menu">
 
@@ -114,7 +114,7 @@ function StudentView(props) {
         <h3>🎟️ Pickup Pass</h3>
         <p>Food: {drop.title}</p>
         <p>Location: {drop.location}</p>
-        <p>Expires at: {new Date(drop.expiry).toLocaleString() || "Not set"}</p>
+        <p>Expires at: {drop.expiry || "Not set"}</p>
         </div>
       ))}
 

@@ -46,6 +46,7 @@ function App() {
     {currentView === "student" && (
       <StudentView
       onGoHome={() => setCurrentView("landing")}
+      user={user}
       />
     )}
     {currentView === "provider" && (
