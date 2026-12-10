@@ -9,6 +9,7 @@ import { supabase } from '../supabaseClient';
 function StudentView(props) {
 
   const [drops, setDrops] = useState([]);
+  const [claims, setClaims] = useState([]);
 
   // Get food drops from SupaBase backend
   useEffect(() => { 
@@ -24,13 +25,53 @@ function StudentView(props) {
         setDrops(data);     // If no error, set drops to the data retrieved
       }
     }
+
+    // !!! Needs to be updated to only fetch claims made by logged in student !!!
+    async function fetchClaims() {
+      const { data, error } = await supabase
+      .from('claims')       // FROM claims
+      .select('*');         // SELECT all
+      
+      if (error) {
+        console.error("Error fetching claims:", error);
+      } else {
+        setClaims(data);     // If no error, set drops to the data retrieved
+      }
+    }
     
     fetchFoodDrops();
+    fetchClaims();
 
   }, []);
 
-  
+  async function handleClaim(dropID) {
+    
+    const selectedDrop = drops.find(drop => drop.id === dropID);
+
+    if (!selectedDrop || selectedDrop.quantity <= 0) {
+      return;
+    }
+    
+    // !!! This needs to be changed to use Supabase instead !!!
+    // The 2 functions will look similar to fetchFoodDrops() and fetchClaims() above
+    setClaims(prev => [...prev, selectedDrop]);
+
+    setDrops(prevDrops =>
+      prevDrops.map(drop =>
+        drop.id === dropID
+        /*
+          Check if the food ID matches.
+          If true, decrease quantity by 1.
+          Otherwise, keep the original data.
+        */
+        ?{...drop,quantity: drop.quantity -1}
+        :drop
+      )
+    );
+  };
+
   const[searchTerm, setSearchTerm] = useState(""); // State for the search term
+
   // Which pill is currently selected. "All" means show everything.
   const [selectedCategory, setSelectedCategory] = useState("All");
 
@@ -56,7 +97,7 @@ function StudentView(props) {
   return (
   <div className="app-container">
     <img className="header-logo" src={ecobites_logo} alt="EcoBites logo" />
-    <h2>Welcome, Student!</h2>
+    <h2>Welcome, {props.user.name}!</h2>
 
     <nav className="nav-menu">
 
@@ -96,11 +137,19 @@ function StudentView(props) {
       <div className="food-list">
         
         {filteredDrops.map((drop) => (
-          
-          <FoodCard key={drop.id} drop={drop} />
+          <FoodCard key={drop.id} drop={drop} onClaim ={() => handleClaim(drop.id)} />
         ))}
       </div>
     </main>
+    
+    {claims.map(drop => (
+      <div className="pickup-pass" key={drop.id}>
+        <h3>🎟️ Pickup Pass</h3>
+        <p>Food: {drop.title}</p>
+        <p>Location: {drop.location}</p>
+        <p>Expires at: {drop.expiry || "Not set"}</p>
+        </div>
+      ))}
 
     <footer className="footer">
       <img className="spice-coders-logo" src={spice_coders_logo} alt="SpiceCoders logo"/>

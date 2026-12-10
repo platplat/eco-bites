@@ -24,6 +24,7 @@ function App() {
   }
 
   return (
+
   <div className="app">
     {currentView === "landing" && (
       <LandingPage
@@ -43,7 +44,10 @@ function App() {
       />
     )}
     {currentView === "student" && (
-      <StudentView onGoHome={() => setCurrentView("landing")} />
+      <StudentView
+      onGoHome={() => setCurrentView("landing")}
+      user={user}
+      />
     )}
     {currentView === "provider" && (
       <ProviderView onGoHome={() => setCurrentView("landing")} />
