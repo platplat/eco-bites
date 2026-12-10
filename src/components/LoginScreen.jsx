@@ -24,6 +24,7 @@ function LoginScreen(props) {
       return;
     }
 
+    // Set loading to true while the app communicates with Supabase
     setLoading(true);
     setErrorMessage("");
 
@@ -44,7 +45,6 @@ function LoginScreen(props) {
       return;
     }
 
-    // CHECK LOGIN PORTAL IS CORRECT
     // Check the user's role from metadata against the component's 'role' prop
     const userRole = data.user?.user_metadata?.role;
     if (userRole !== role) {
