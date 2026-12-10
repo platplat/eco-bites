@@ -1,38 +1,35 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "../styles.css";
 import ecobites_logo from "../assets/ecobites_full_logo.png";
 import spice_coders_logo from "../assets/spicecoders_icon.png";
 import FoodCard from "./FoodCard";
 import CategoryPills from "./CategoryPills";
-
+import { supabase } from '../supabaseClient';
 
 function StudentView(props) {
-  const [drops] = useState([ //hardcoded data and needs to be fixed? Z
-    {
-      id: 1,
-      title: "Vegetable Pasta",
-      providerName: "Central Canteen",
-      location: "Building A, 2nd Floor",
-      quantity: 5,
-      dietaryTags: ["Vegetarian", "Nut-free"]
-    },
-    {
-      id: 2,
-      title: "Chicken Sandwich",
-      providerName: "Blue Cafe",
-      location: "Library Plaza",
-      quantity: 3,
-      dietaryTags: ["Halal"]
-    },
-    {
-      id: 3,
-      title: "Fresh Fruit Bowl",
-      providerName: "Green Deli",
-      location: "Student Union",
-      quantity: 8,
-      dietaryTags: ["Vegan", "Gluten-free"]
+
+  const [drops, setDrops] = useState([]);
+
+  // Get food drops from SupaBase backend
+  useEffect(() => { 
+    
+    async function fetchFoodDrops() {
+      const { data, error } = await supabase
+      .from('food_drops')   // FROM food_drops
+      .select('*');         // SELECT all
+      
+      if (error) {
+        console.error("Error fetching food drops:", error);
+      } else {
+        setDrops(data);     // If no error, set drops to the data retrieved
+      }
     }
-  ]);
+    
+    fetchFoodDrops();
+
+  }, []);
+
+  
   const[searchTerm, setSearchTerm] = useState(""); // State for the search term
   // Which pill is currently selected. "All" means show everything.
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -42,15 +39,15 @@ function StudentView(props) {
   // We lower-case both sides so "Gluten-Free" matches "Gluten-free" in the data.
   const filteredDrops = drops.filter((drop) => {
     const matchesCategory = selectedCategory === "All"
-      || drop.dietaryTags.some((tag) => tag.toLowerCase() === selectedCategory.toLowerCase()
+      || drop.dietary_tags.some((tag) => tag.toLowerCase() === selectedCategory.toLowerCase()
     );
 
     const matchesSearch = ( //search check 
         query === "" || // nothing typed so every food drop is shown
         drop.title.toLowerCase().includes(query) || //title contains typed the text
-        drop.providerName.toLowerCase().includes(query) || //provider name contains the typed text
+        drop.provider_name.toLowerCase().includes(query) || //provider name contains the typed text
         drop.location.toLowerCase().includes(query) || //location contains the typed text
-        drop.dietaryTags.some((tag) => tag.toLowerCase().includes(query)) //any dietary tag contains the typed text
+        drop.dietary_tags.some((tag) => tag.toLowerCase().includes(query)) //any dietary tag contains the typed text
       ); 
 
       return matchesCategory && matchesSearch; // must pass both 
