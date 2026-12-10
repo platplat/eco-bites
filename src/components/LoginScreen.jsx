@@ -9,7 +9,7 @@ function LoginScreen(props) {
   const { role, onLogin, onBack } = props;
 
   // Controlled inputs: React keeps the value, the page re-draws when it changes.
-  const [username, setUsername] = useState(role === "student" ? "demo" : "demo-provider");
+  const [username, setUsername] = useState(role === "student" ? "demo-student" : "demo-provider");
   const [password, setPassword] = useState(role === "student" ? "demo123" : "demo123");
   const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(false);
