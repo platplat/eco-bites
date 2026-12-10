@@ -1,27 +1,60 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "../styles.css";
 import ecobites_logo from "../assets/ecobites_full_logo.png";
 import spice_coders_logo from "../assets/spicecoders_icon.png";
 import FoodCard from "./FoodCard";
-import { foodDrops } from "./FoodDrops";
-
 import CategoryPills from "./CategoryPills";
-
+import { supabase } from '../supabaseClient';
 
 function StudentView(props) {
 
-  const [drops, setDrops] = useState(foodDrops);
-  const [claimedDrops, setClaimedDrops] = useState(props.user.claimedDrops);
+  const [drops, setDrops] = useState([]);
+  const [claims, setClaims] = useState([]);
 
-  const handleClaim = (dropID) =>{
+  // Get food drops from SupaBase backend
+  useEffect(() => { 
+    
+    async function fetchFoodDrops() {
+      const { data, error } = await supabase
+      .from('food_drops')   // FROM food_drops
+      .select('*');         // SELECT all
+      
+      if (error) {
+        console.error("Error fetching food drops:", error);
+      } else {
+        setDrops(data);     // If no error, set drops to the data retrieved
+      }
+    }
+
+    // !!! Needs to be updated to only fetch claims made by logged in student !!!
+    async function fetchClaims() {
+      const { data, error } = await supabase
+      .from('claims')       // FROM claims
+      .select('*');         // SELECT all
+      
+      if (error) {
+        console.error("Error fetching claims:", error);
+      } else {
+        setClaims(data);     // If no error, set drops to the data retrieved
+      }
+    }
+    
+    fetchFoodDrops();
+    fetchClaims();
+
+  }, []);
+
+  async function handleClaim(dropID) {
     
     const selectedDrop = drops.find(drop => drop.id === dropID);
 
-        if (!selectedDrop || selectedDrop.quantity <= 0) {
+    if (!selectedDrop || selectedDrop.quantity <= 0) {
       return;
     }
     
-    setClaimedDrops(prev => [...prev, selectedDrop]);
+    // !!! This needs to be changed to use Supabase instead !!!
+    // The 2 functions will look similar to fetchFoodDrops() and fetchClaims() above
+    setClaims(prev => [...prev, selectedDrop]);
 
     setDrops(prevDrops =>
       prevDrops.map(drop =>
@@ -47,15 +80,15 @@ function StudentView(props) {
   // We lower-case both sides so "Gluten-Free" matches "Gluten-free" in the data.
   const filteredDrops = drops.filter((drop) => {
     const matchesCategory = selectedCategory === "All"
-      || drop.dietaryTags.some((tag) => tag.toLowerCase() === selectedCategory.toLowerCase()
+      || drop.dietary_tags.some((tag) => tag.toLowerCase() === selectedCategory.toLowerCase()
     );
 
     const matchesSearch = ( //search check 
         query === "" || // nothing typed so every food drop is shown
         drop.title.toLowerCase().includes(query) || //title contains typed the text
-        drop.providerName.toLowerCase().includes(query) || //provider name contains the typed text
+        drop.provider_name.toLowerCase().includes(query) || //provider name contains the typed text
         drop.location.toLowerCase().includes(query) || //location contains the typed text
-        drop.dietaryTags.some((tag) => tag.toLowerCase().includes(query)) //any dietary tag contains the typed text
+        drop.dietary_tags.some((tag) => tag.toLowerCase().includes(query)) //any dietary tag contains the typed text
       ); 
 
       return matchesCategory && matchesSearch; // must pass both 
@@ -109,7 +142,7 @@ function StudentView(props) {
       </div>
     </main>
     
-    {claimedDrops.map(drop => (
+    {claims.map(drop => (
       <div className="pickup-pass" key={drop.id}>
         <h3>🎟️ Pickup Pass</h3>
         <p>Food: {drop.title}</p>
