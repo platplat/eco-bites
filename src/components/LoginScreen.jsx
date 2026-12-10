@@ -4,15 +4,17 @@ import ecobites_logo from "../assets/ecobites_full_logo.png";
 import spice_coders_logo from "../assets/spicecoders_icon.png";
 import { students } from "../data/students";
 import { providers } from "../data/providers";
+import { supabase } from "../supabaseClient";
 
 function LoginScreen(props) {
   // "role" is either "student" or "provider" — it decides which accounts we show.
   const { role, onLogin, onBack } = props;
 
   // Controlled inputs: React keeps the value, the page re-draws when it changes.
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("demo");
+  const [password, setPassword] = useState("demo123");
   const [errorMessage, setErrorMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
   // Pick the right mock dataset for this role, then label the page.
   const accounts = role === "student" ? students : providers;
@@ -21,25 +23,41 @@ function LoginScreen(props) {
   // Clicking an account button fills the form for you (handy for a demo).
   function handlePickAccount(account) {
     setUsername(account.username);
-    setPassword(account.password);
+    setPassword("");
     setErrorMessage("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     // Stop the browser from reloading the whole page.
     event.preventDefault();
 
-    // Look for an account whose username AND password both match what was typed.
-    const matchedUser = accounts.find(
-      (account) =>
-        account.username === username.trim() && account.password === password
-    );
+    // Check if username field or password field is empty
+    if (!username.trim() || !password) {
+      setErrorMessage("Please enter both username and password.");
+      return;
+    }
 
-    if (matchedUser) {
-      setErrorMessage("");
-      onLogin(matchedUser);
-    } else {
+    setLoading(true);
+    setErrorMessage("");
+
+    // Convert username to synthetic email string
+    const syntheticEmail = `${username.toLowerCase().trim()}@ecobites.local`;
+
+    // Authenticate via Supabase Auth
+    const { data, error } = await supabase
+    .auth.signInWithPassword({
+      email: syntheticEmail,
+      password: password,
+    });
+
+    setLoading(false);
+
+    if (error) {
+      console.error("Supabase login error:", error.message);
       setErrorMessage("Invalid username or password. Please try again.");
+    } else {
+      // Pass logged-in Supabase user session to parent component
+      onLogin(data.user);
     }
   }
 
