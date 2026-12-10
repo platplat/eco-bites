@@ -16,6 +16,10 @@ By facilitating food drop discovery, location details, and listings, EcoBites ai
 
 - **Single-Page View Routing:** Top-level conditional rendering in `App.js` using `useState` and short-circuit evaluation (`&&`) to swap complete page views (`LandingPage`, `StudentView`, `ProviderView`) cleanly without external routing libraries.
 - **Unidirectional Data Flow:** React props and callback handlers (`onNavigate`, `onGoHome`) pass state updates between parent and child components.
+- **Interactive Student View:**
+  - **Category Pills Filtering:** Quick dietary filter buttons (`All`, `Vegan`, `Vegetarian`, `Gluten-Free`) matching tags on food drops.
+  - **Dynamic Food Card Grid:** Renders available food drops dynamically using `.map()` with unique `key` attributes.
+  - **Search Bar:** Real-time search bar filtering food drops by title, location, or dietary tag using a controlled input (`searchTerm`), `.filter()`, and case-insensitive `.includes()` string matching.
 
 ---
 
@@ -27,9 +31,9 @@ By facilitating food drop discovery, location details, and listings, EcoBites ai
   - [x] **Automated CI/CD Pipeline:** Continuous deployment via GitHub Actions (`.github/workflows/deploy.yml`) that automatically builds and deploys updates to GitHub Pages
 
 - [ ] **Phase 2: Student View (In Progress 🏗️)**
-  - [ ] **Search Bar:** Controlled input filtering `foodDrops` by title or location using `.filter()`.
-  - [ ] **Dynamic Card Grid:** Rendering filtered items using `.map()` with unique `key` props.
-  - [ ] **Category Pills/Filters:** Quick filter buttons (`All`, `Vegan`, `Vegetarian`, `Gluten-Free`).
+  - [x] **Search Bar:** Controlled input filtering `foodDrops` by title, location, or dietary tags using `.filter()`.
+  - [x] **Dynamic Card Grid:** Rendering filtered items using `.map()` with unique `key` props.
+  - [x] **Category Pills/Filters:** Quick filter buttons (`All`, `Vegan`, `Vegetarian`, `Gluten-Free`).
   - [ ] **Claim Action & State Update:** "Claim" button that reduces available quantity in state and displays a pickup confirmation pass
   - [ ] **Student Impact Dashboard:** Analytics view displaying total meals saved, estimated CO₂ offset, and personal claim history
 
@@ -59,24 +63,32 @@ ecobites/
 ├── .github/
 │ ├── workflows/
 │ └── deploy.yml
-├── public/
-│   └── index.html
 ├── src/
 │   ├── assets/
 │   │   ├── ecobites_full_logo.png
 │   │   ├── ecobites_icon.png
+│   │   ├── green_search_icon.png
 │   │   └── spicecoders_icon.png
 │   ├── components/
-│   │   ├── LandingPage.js      # Main entry screen
-│   │   ├── ProviderView.js     # Provider portal
-│   │   └── StudentView.js      # Student portal
-│   ├── App.js                  # Top-level view router
-│   ├── index.js
+│   │   ├── CategoryPills.jsx
+│   │   ├── FoodCard.jsx
+│   │   ├── LandingPage.jsx      # Main entry screen
+│   │   ├── LoginScreen.jsx      # Login Screen
+│   │   ├── ProviderView.jsx     # Provider portal
+│   │   └── StudentView.jsx      # Student portal
+│   ├── data/
+│   │   ├── foodDrops.js
+│   │   ├── providers.js
+│   │   └── students.js
+│   ├── App.jsx                  # Top-level view router
+│   ├── index.jsx
 │   └── styles.css
 ├── .gitignore
+├── index.html
 ├── package-lock.json
 ├── package.json
-└── README.md
+├── README.md
+└── vite.config.js
 ```
 
 ---
