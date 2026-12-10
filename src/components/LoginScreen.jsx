@@ -44,14 +44,15 @@ function LoginScreen(props) {
       return;
     }
 
+    // CHECK LOGIN PORTAL IS CORRECT
     // Check the user's role from metadata against the component's 'role' prop
     const userRole = data.user?.user_metadata?.role;
-    if (userRole && userRole !== role) {
+    if (userRole !== role) {
       // Log out immediately if the role doesn't match this login portal
       await supabase.auth.signOut();
       setLoading(false);
-      const correctPortal = userRole === "student" ? "Student" : "Provider";
-      setErrorMessage( `This account is registered as a ${correctPortal}. Please log in through the ${correctPortal} portal.` );
+      // Ask the user to login using the correct portal
+      setErrorMessage( `This account is registered as a ${userRole}. Please log in through the ${userRole} portal.` );
       return;
     }
 
