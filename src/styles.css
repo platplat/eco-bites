@@ -318,3 +318,10 @@ html, body {
   font-size: 14px;
   margin-top: 0;
 }
+
+.success {
+  color: #15803D;
+  font-size: 14px;
+  margin-top: 0;
+  font-weight: bold;
+}
