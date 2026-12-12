@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import "../styles.css";
 import ecobites_logo from "../assets/ecobites_full_logo.png";
 import spice_coders_logo from "../assets/spicecoders_icon.png";
-
+import { supabase } from "../supabaseClient";
 
 function ProviderView(props) {
   const [title, setTitle] = useState("");
@@ -11,6 +11,8 @@ function ProviderView(props) {
   const [expiry, setExpiry] = useState("");
   const [dietaryTags, setDietaryTags] = useState([]);
   const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
 
 function handleValidate() {
   const newErrors = {};
@@ -23,16 +25,48 @@ function handleValidate() {
   setErrors(newErrors);
   return Object.keys(newErrors).length === 0;
 }
-  
+
+async function handleSubmit() {
+  if (!handleValidate()) return;
+
+  setLoading(true);
+  setErrors({});
+  setSuccess(false);
+
+  const { error } = await supabase.from("food_drops").insert([
+    {
+      title: title,
+      location: location,
+      quantity: parseInt(quantity),
+      expiry: expiry,
+      dietary_tags: dietaryTags,
+      provider_name: "Provider", // Default placeholder
+    },
+  ]);
+
+  setLoading(false);
+
+  if (error) {
+    setErrors({ submit: "Failed to submit: " + error.message });
+  } else {
+    setSuccess(true);
+    setTitle("");
+    setLocation("");
+    setQuantity("");
+    setExpiry("");
+    setDietaryTags([]);
+  }
+}
+
 
   return (
   <div className="app-container">
     <img className="header-logo" src={ecobites_logo} alt="EcoBites logo" />
     <h2>Welcome, Provider!</h2>
-      
+
     <nav className="nav-menu">
 
-      <button 
+      <button
           className="nav-button"
           onClick={() => props.onGoHome()}
         >
@@ -53,7 +87,7 @@ function handleValidate() {
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Enter food name"
           />
-          
+
           <label>Location:</label>
 
           {errors.location && <p className="error">{errors.location}</p>}
@@ -63,7 +97,7 @@ function handleValidate() {
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           placeholder="Enter pickup location"
-          
+
           />
           <label>Quantity:</label>
           {errors.quantity && <p className="error">{errors.quantity}</p>}
@@ -86,10 +120,6 @@ function handleValidate() {
           />
 
           <label>Dietary Tags:</label>
-
-          <button type="button" onClick={handleValidate}>
-            Check Form
-          </button>
 
           <label>
             <input
@@ -119,7 +149,7 @@ function handleValidate() {
               />
               Vegan
               </label>
-              
+
               <label>
                 <input
                 type="checkbox"
@@ -134,8 +164,15 @@ function handleValidate() {
                   />
                   Gluten-free
                   </label>
-             
-          </div>  
+
+          {errors.submit && <p className="error">{errors.submit}</p>}
+          {success && <p className="success">Food drop submitted successfully!</p>}
+
+          <button type="button" onClick={handleSubmit} disabled={loading}>
+            {loading ? "Submitting..." : "Submit Food Drop"}
+          </button>
+
+          </div>
       </main>
 
 <footer className="footer">
@@ -146,11 +183,6 @@ function handleValidate() {
   />
   SpiceCoders
 </footer>
-
-<button type="button" onClick={handleValidate}>
-  Check Form
-</button>
-
 </div>
   );
 }
