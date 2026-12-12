@@ -9,10 +9,10 @@ function FoodCard(props) {
         <h3 className="food-title">{drop.title}</h3>
         <span className="food-quantity">Qty: {drop.quantity}</span>
       </div>
-      <p className="food-provider"><strong>{drop.providerName}</strong></p>
+      <p className="food-provider"><strong>{drop.provider_name}</strong></p>
       <p className="food-location">📍 {drop.location}</p>
       <div className="dietary-tags">
-        {drop.dietaryTags.map((tag, index) => (
+        {drop.dietary_tags.map((tag, index) => (
           <span key={index} className="tag">{tag}</span>
         ))}
       </div>
