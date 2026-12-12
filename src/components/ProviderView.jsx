@@ -1,10 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "../styles.css";
 import ecobites_logo from "../assets/ecobites_full_logo.png";
 import spice_coders_logo from "../assets/spicecoders_icon.png";
 import { supabase } from "../supabaseClient";
+import FoodCard from "./FoodCard";
 
 function ProviderView(props) {
+  const [drops, setDrops] = useState([]);
+  const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -13,6 +16,23 @@ function ProviderView(props) {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+
+  // Fetch food drops added by provider
+  useEffect(() => {
+    async function fetchProviderDrops() {
+      const { data, error } = await supabase
+        .from("food_drops")
+        .select("*");
+
+      if (error) {
+        console.error("Error fetching provider food drops:", error);
+      } else {
+        setDrops(data || []);
+      }
+    }
+
+    fetchProviderDrops();
+  }, [success]);
 
 function handleValidate() {
   const newErrors = {};
@@ -55,6 +75,7 @@ async function handleSubmit() {
     setQuantity("");
     setExpiry("");
     setDietaryTags([]);
+    setShowForm(false); // Hide form on successful submit
   }
 }
 
@@ -75,104 +96,132 @@ async function handleSubmit() {
     </nav>
 
       <main className="main-content">
-        <div className="provider-form">
-
-          <label>Food Title:</label>
-
-          {errors.title && <p className="error">{errors.title}</p>}
-
-          <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Enter food name"
-          />
-
-          <label>Location:</label>
-
-          {errors.location && <p className="error">{errors.location}</p>}
-
-          <input
-          type="text"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          placeholder="Enter pickup location"
-
-          />
-          <label>Quantity:</label>
-          {errors.quantity && <p className="error">{errors.quantity}</p>}
-
-          <input
-          type="number"
-          value={quantity}
-          onChange={(e) => setQuantity(e.target.value)}
-          placeholder="Enter quantity"
-          min="1"
-          />
-
-          <label>Pickup Expiry:</label>
-          {errors.expiry && <p className="error">{errors.expiry}</p>}
-
-          <input
-          type="datetime-local"
-          value={expiry}
-          onChange={(e) => setExpiry(e.target.value)}
-          />
-
-          <label>Dietary Tags:</label>
-
-          <label>
-            <input
-            type="checkbox"
-            checked={dietaryTags.includes("Vegetarian")}
-            onChange={(e) => {
-              if (e.target.checked) {
-                setDietaryTags([...dietaryTags, "Vegetarian"]);
-              } else {
-                setDietaryTags(dietaryTags.filter(tag => tag !== "Vegetarian"));
-              }
+        <div style={{ margin: "1rem 0" }}>
+          <button
+            className="nav-button"
+            onClick={() => {
+              setShowForm(!showForm);
+              setSuccess(false);
+              setErrors({});
             }}
+          >
+            {showForm ? "Cancel" : "+ Add Food Drop"}
+          </button>
+        </div>
+
+        {showForm && (
+          <div className="provider-form" style={{ marginBottom: "2rem" }}>
+            <h3>Create New Food Drop</h3>
+
+            <label>Food Title:</label>
+
+            {errors.title && <p className="error">{errors.title}</p>}
+
+            <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Enter food name"
             />
-             Vegetarian
-             </label>
-             <label>
+
+            <label>Location:</label>
+
+            {errors.location && <p className="error">{errors.location}</p>}
+
+            <input
+            type="text"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            placeholder="Enter pickup location"
+
+            />
+            <label>Quantity:</label>
+            {errors.quantity && <p className="error">{errors.quantity}</p>}
+
+            <input
+            type="number"
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            placeholder="Enter quantity"
+            min="1"
+            />
+
+            <label>Pickup Expiry:</label>
+            {errors.expiry && <p className="error">{errors.expiry}</p>}
+
+            <input
+            type="datetime-local"
+            value={expiry}
+            onChange={(e) => setExpiry(e.target.value)}
+            />
+
+            <label>Dietary Tags:</label>
+
+            <label>
               <input
               type="checkbox"
-              checked={dietaryTags.includes("Vegan")}
+              checked={dietaryTags.includes("Vegetarian")}
               onChange={(e) => {
                 if (e.target.checked) {
-                  setDietaryTags([...dietaryTags, "Vegan"]);
+                  setDietaryTags([...dietaryTags, "Vegetarian"]);
                 } else {
-                  setDietaryTags(dietaryTags.filter(tag => tag !== "Vegan"));
+                  setDietaryTags(dietaryTags.filter(tag => tag !== "Vegetarian"));
                 }
               }}
               />
-              Vegan
-              </label>
-
-              <label>
+               Vegetarian
+               </label>
+               <label>
                 <input
                 type="checkbox"
-                checked={dietaryTags.includes("Gluten-free")}
+                checked={dietaryTags.includes("Vegan")}
                 onChange={(e) => {
                   if (e.target.checked) {
-                    setDietaryTags([...dietaryTags, "Gluten-free"]);
+                    setDietaryTags([...dietaryTags, "Vegan"]);
                   } else {
-                    setDietaryTags(dietaryTags.filter(tag => tag !== "Gluten-free"));
+                    setDietaryTags(dietaryTags.filter(tag => tag !== "Vegan"));
                   }
-                  }}
-                  />
-                  Gluten-free
-                  </label>
+                }}
+                />
+                Vegan
+                </label>
 
-          {errors.submit && <p className="error">{errors.submit}</p>}
-          {success && <p className="success">Food drop submitted successfully!</p>}
+                <label>
+                  <input
+                  type="checkbox"
+                  checked={dietaryTags.includes("Gluten-free")}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setDietaryTags([...dietaryTags, "Gluten-free"]);
+                    } else {
+                      setDietaryTags(dietaryTags.filter(tag => tag !== "Gluten-free"));
+                    }
+                    }}
+                    />
+                    Gluten-free
+                    </label>
 
-          <button type="button" onClick={handleSubmit} disabled={loading}>
-            {loading ? "Submitting..." : "Submit Food Drop"}
-          </button>
+            {errors.submit && <p className="error">{errors.submit}</p>}
+
+            <button type="button" onClick={handleSubmit} disabled={loading}>
+              {loading ? "Submitting..." : "Submit Food Drop"}
+            </button>
 
           </div>
+        )}
+
+        {success && <p className="success" style={{ textAlign: "center" }}>Food drop submitted successfully!</p>}
+
+        <h3>Your Food Drops</h3>
+        <div className="food-list">
+          {drops.length === 0 ? (
+            <p style={{ textAlign: "center", color: "#64748b" }}>No food drops added yet.</p>
+          ) : (
+            drops.map((drop) => (
+              <FoodCard key={drop.id} drop={drop} />
+            ))
+          )}
+        </div>
       </main>
 
 <footer className="footer">
