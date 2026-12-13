@@ -97,7 +97,12 @@ function StudentView(props) {
         
         {filteredDrops.map((drop) => (
           
-          <FoodCard key={drop.id} drop={drop} />
+          <FoodCard
+          key ={drop.id}
+          drop = {drop}
+          onClaim={props.onClaim}
+          />
+
         ))}
       </div>
     </main>

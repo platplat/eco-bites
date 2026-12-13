@@ -16,6 +16,14 @@ function FoodCard(props) {
           <span key={index} className="tag">{tag}</span>
         ))}
       </div>
+      <button
+      type = "button"
+      onClick={() => props.onClaim(drop.id)}
+      disabled={drop.quantity <= 0}
+      >
+        Claim
+        </button>
+
     </div>
   );
 }
