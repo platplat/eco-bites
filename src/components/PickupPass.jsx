@@ -1,6 +1,5 @@
 import React from "react";
 import "../styles.css";
-import ecobites_logo from "../assets/ecobites_full_logo.png";
 import Countdown from "./Countdown";
 import { QRCodeSVG } from "qrcode.react";
 
@@ -20,6 +19,12 @@ function PickupPass(props) {
         </div>
         );
     }
+
+  const expiry = props.claim.food_drops?.expiry;
+  const isActive = expiry && new Date(expiry) > Date.now();
+  const providerName = props.claim.food_drops?.provider_name || "Campus Provider";
+  const location = props.claim.food_drops?.location || "Campus Location";
+
     return (
     <div className="app-container">
         
@@ -30,9 +35,9 @@ function PickupPass(props) {
                 {props.claim.food_drops?.title || "Food Drop"}
             </h2>
             <p className="pass-location">
-                📍Pickup at:<br></br><strong>{props.claim.food_drops?.provider_name}, {props.claim.food_drops?.location}</strong>
+                📍Pickup at:<br></br><strong>{providerName}, {location}</strong>
             </p>
-            
+
             <div className="qr-container">
                 <QRCodeSVG
                   value={props.claim.id} // Encodes unique claim id
@@ -40,8 +45,16 @@ function PickupPass(props) {
                   //fgColor="#15803D"
                 />
               </div>
-              
-              ⌛ Expires in: <Countdown className="claim-countdown" target = {new Date(props.claim.food_drops?.expiry)}/>
+
+          <p className="claim-countdown">
+            {isActive ? (
+              <>
+                ⌛ Expires in: <Countdown target={new Date(expiry)} />
+              </>
+            ) : (
+              "❌ This pass has expired"
+            )}
+          </p>
 
               <p className="pass-instructions">
                 Present this QR code to the provider at pickup.
