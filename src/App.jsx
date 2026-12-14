@@ -46,12 +46,13 @@ function App() {
       .eq("id", dropId)
       .single();
 
-    if (error) {
-      console.error("Claim error:", error);
-      return;
-    }
-
-    if (data.quantity <= 0) {
+      if (error) {
+        console.error("Error fetching food drop:", error);
+        alert(error.message)
+        return;
+      }
+      
+      if (data.quantity <= 0) {
       alert("This food is out of stock.");
       return;
     }
@@ -63,6 +64,7 @@ function App() {
 
     if (claimError) {
       console.error("Failed to save claim:", claimError);
+      alert(claimError.message);
       return;
     }
 
