@@ -64,7 +64,7 @@ function StudentView(props) {
           className="nav-button"
           onClick={() => props.onDashboard()}
         >
-      🎟️ Claims
+      My Claims
       </button>
 
       <button
