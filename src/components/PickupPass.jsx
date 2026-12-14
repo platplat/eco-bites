@@ -30,19 +30,19 @@ function PickupPass(props) {
                 {props.claim.food_drops?.title || "Food Drop"}
             </h2>
             <p className="pass-location">
-                📍Pickup at: <strong>{props.claim.food_drops?.location}</strong>
+                📍Pickup at:<br></br><strong>{props.claim.food_drops?.provider_name}, {props.claim.food_drops?.location}</strong>
             </p>
             
             <div className="qr-container">
                 <QRCodeSVG
                   value={props.claim.id} // Encodes unique claim id
-                  size={180}
-                  bgColor="#ffffff"
-                  fgColor="#15803D"
-                  level="H"
+                  size={200}
+                  //fgColor="#15803D"
                 />
               </div>
               
+              ⌛ Expires in: <Countdown className="claim-countdown" target = {new Date(props.claim.food_drops?.expiry)}/>
+
               <p className="pass-instructions">
                 Present this QR code to the provider at pickup.
               </p>
