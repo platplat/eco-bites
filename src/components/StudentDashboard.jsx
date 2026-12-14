@@ -3,6 +3,7 @@ import "../styles.css";
 import ecobites_logo from "../assets/ecobites_full_logo.png";
 import spice_coders_logo from "../assets/spicecoders_icon.png";
 import { supabase } from '../supabaseClient';
+import Countdown from "./Countdown";
 
 function StudentDashboard(props) {
 
@@ -12,8 +13,8 @@ function StudentDashboard(props) {
         
         async function fetchUserClaims() {
         const { data, error } = await supabase
-        .from('claims')   // FROM profiles
-        .select('*');         // SELECT all
+        .from('claims')   // FROM claims
+        .select('*, food_drops(*)');  // SELECT all joined with food_drops
         
         if (error) {
             console.error("Error fetching user claims:", error);
@@ -44,6 +45,23 @@ function StudentDashboard(props) {
 
     <main className="main-content">
         <h3>Pick up passes</h3>
+        {claims.length === 0
+          ? ( <p>No claimed passes found.</p> )
+          : (
+          <div className="claims-list">
+            {claims.map((claim) => (
+              <div key={claim.id} className="claim-card">
+                <div className="claim-card-header">
+                  <h4 className="claim-title">{claim.food_drops?.title || "Food Drop"}</h4>
+                  {new Date(claim.food_drops?.expiry) > Date.now()
+                  ? ( <span className="claim-badge">✅Active</span> )
+                  : ( <span className="claim-badge">❌Expired</span> )}
+                </div>
+                <p className="claim-location"> 📍 {claim.food_drops?.location || "Campus Location"} </p>
+                ⌛<Countdown className="claim-countdown" target = {new Date(claim.food_drops?.expiry)}/>
+              </div>
+            ))}
+          </div> )}
     </main>
 
     <footer className="footer">
