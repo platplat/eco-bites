@@ -19,6 +19,7 @@ function App() {
   // The logged-in account object. Kept here so later features can read it;
   // nothing displays it yet.
   const [user, setUser] = useState(null);
+  const [claimedDrops, setClaimedDrops] = useState([]);
 
   // Called when the login form succeeds.
   function handleLogin(loggedInUser) {
@@ -35,7 +36,7 @@ function App() {
 
     const { data, error } = await supabase
     .from("food_drops")
-    .select("id, quantity")
+    .select("*")
     .eq("id", dropId)
     .single();
 
@@ -64,6 +65,7 @@ function App() {
     }
     
     console.log("Claim saved!");
+    setClaimedDrops((prev) => [...prev, data]);
 
   }
 
@@ -91,6 +93,7 @@ function App() {
       <StudentView 
       onGoHome={()=> setCurrentView("landing")} 
       onClaim = {handleClaim}
+      claimedDrops={claimedDrops}
       />
     )}
     {currentView === "provider" && (

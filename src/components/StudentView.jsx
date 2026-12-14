@@ -94,6 +94,18 @@ function StudentView(props) {
       />
       
       <div className="food-list">
+          {props.claimedDrops.length > 0 && (
+            <h3>My Pickup Passes</h3>
+          )} 
+
+        {props.claimedDrops.map((drop, index) => (
+          <div className="pickup-pass" key={index}>
+            <h4>Pickup Pass</h4>
+            <p>Food: {drop.title}</p>
+            <p>Location: {drop.location}</p>
+            <p>Expires at: {drop.expiry || "Not set"}</p>
+            </div>
+          ))}
         
         {filteredDrops.map((drop) => (
           
@@ -105,8 +117,8 @@ function StudentView(props) {
 
         ))}
       </div>
+    
     </main>
-
     <footer className="footer">
       <img className="spice-coders-logo" src={spice_coders_logo} alt="SpiceCoders logo"/>
       SpiceCoders
