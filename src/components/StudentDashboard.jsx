@@ -3,7 +3,6 @@ import "../styles.css";
 import ecobites_logo from "../assets/ecobites_full_logo.png";
 import spice_coders_logo from "../assets/spicecoders_icon.png";
 import { supabase } from '../supabaseClient';
-import Countdown from "./Countdown";
 import { QRCodeSVG } from "qrcode.react";
 
 function StudentDashboard(props) {
@@ -64,7 +63,7 @@ function StudentDashboard(props) {
                   : ( <span className="claim-badge">❌Expired</span> )}
                 </div>
                 <p className="claim-location"> 📍 {claim.food_drops?.location || "Campus Location"} </p>
-                ⌛<Countdown className="claim-countdown" target = {new Date(claim.food_drops?.expiry)}/>
+                <p className="claim-countdown"> ⌛ Expires {new Date(claim.food_drops?.expiry).toLocaleTimeString()}</p>
               </div>
             ))}
           </div>
