@@ -7,6 +7,7 @@ import StudentView from "./components/StudentView.jsx";
 import StudentDashboard from "./components/StudentDashboard.jsx";
 import ProviderView from "./components/ProviderView.jsx";
 import LoginScreen from "./components/LoginScreen.jsx";
+import PickupPass from "./components/PickupPass.jsx";
 
 function App() {
   // Top-level states managed by App.js
@@ -18,6 +19,8 @@ function App() {
   // The logged-in account object. Kept here so later features can read it;
   // nothing displays it yet.
   const [user, setUser] = useState(null);
+
+  const[selectedClaim, setSelectedClaim] = useState(null);
 
   // Called when the login form succeeds.
   function handleLogin(loggedInUser) {
@@ -64,10 +67,21 @@ async function logout() {
     {currentView === "studentDashboard" && (
       <StudentDashboard
         onBack={() => setCurrentView("student")}
+        viewPickupPass={(claim) => {
+          setSelectedClaim(claim)
+          setCurrentView("pickupPass")
+        }
+        }
       />
     )}
     {currentView === "provider" && (
       <ProviderView onLogout={() => logout()} />
+    )}
+    {currentView === "pickupPass" && (
+      <PickupPass
+        claim={selectedClaim}
+        onBack={() => setCurrentView("studentDashboard")}
+      />
     )}
   </div>
   );
