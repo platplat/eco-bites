@@ -29,6 +29,24 @@ function StudentView(props) {
 
   }, []);
 
+  useEffect(() => {
+  if (!props.claimedDrops.length) return;
+
+  async function refreshFoodDrops() {
+    const { data, error } = await supabase
+      .from("food_drops")
+      .select("*");
+
+    if (error) {
+      console.error("Refresh error:", error);
+    } else {
+      setDrops(data);
+    }
+  }
+
+  refreshFoodDrops();
+}, [props.claimedDrops]);
+
   
   const[searchTerm, setSearchTerm] = useState(""); // State for the search term
   // Which pill is currently selected. "All" means show everything.
@@ -94,14 +112,41 @@ function StudentView(props) {
       />
       
       <div className="food-list">
+          {props.claimedDrops.length > 0 && (
+            <h3>My Pickup Passes</h3>
+          )} 
+
+        {props.claimedDrops.map((drop, index) => (
+          <div className="pickup-pass" key={index}>
+            <h4>Pickup Pass</h4>
+            <p>Food: {drop.title}</p>
+            <p>Location: {drop.location}</p>
+            
+            <p>
+              Expires at: {drop.expiry
+              ? new Date(drop.expiry).toLocaleString("en-IE", {
+                timeZone: "Europe/Dublin"
+              })
+              : "Not set"
+              }
+            </p>
+
+            </div>
+          ))}
         
         {filteredDrops.map((drop) => (
           
-          <FoodCard key={drop.id} drop={drop} />
+          <FoodCard
+          key ={drop.id}
+          drop = {drop}
+          onClaim={props.onClaim}
+          claiming={props.claiming}
+          />
+
         ))}
       </div>
+    
     </main>
-
     <footer className="footer">
       <img className="spice-coders-logo" src={spice_coders_logo} alt="SpiceCoders logo"/>
       SpiceCoders
