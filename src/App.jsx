@@ -20,54 +20,60 @@ function App() {
   // nothing displays it yet.
   const [user, setUser] = useState(null);
   const [claimedDrops, setClaimedDrops] = useState([]);
+  const [claiming, setClaiming] = useState(false);
 
   // Called when the login form succeeds.
   function handleLogin(loggedInUser) {
     setUser(loggedInUser);
     setCurrentView(role);
   }
+  
+  async function handleClaim(dropId) {
 
-  async function handleClaim(dropId){
+  // Prevent multiple clicks while processing
+  if (claiming) return;
+  setClaiming(true);
 
-    if(!user?.id){
-      alert("Please log in first.")
+  try {
+    if (!user?.id) {
+      alert("Please log in first.");
       return;
     }
 
     const { data, error } = await supabase
-    .from("food_drops")
-    .select("*")
-    .eq("id", dropId)
-    .single();
+      .from("food_drops")
+      .select("*")
+      .eq("id", dropId)
+      .single();
 
-      if (error) {
-    console.error("Claim error:", error);
-    return;
+    if (error) {
+      console.error("Claim error:", error);
+      return;
     }
 
     if (data.quantity <= 0) {
       alert("This food is out of stock.");
       return;
     }
-    
-    console.log("Selected food:", data);
-    const { error: claimError } = await supabase
-    .from("claims")
 
-    .insert({
-      student_id: user.id,
-      drop_id: dropId,
-    });
-    
+    const { error: claimError } = await supabase.rpc(
+      "claim_food_drop",
+      { p_drop_id: dropId }
+    );
+
     if (claimError) {
       console.error("Failed to save claim:", claimError);
       return;
     }
-    
+
     console.log("Claim saved!");
     setClaimedDrops((prev) => [...prev, data]);
 
+  } finally {
+    // Reset processing state even if the claim fails
+    setClaiming(false);
   }
+}
 
   return (
   <div className="app">
@@ -94,6 +100,8 @@ function App() {
       onGoHome={()=> setCurrentView("landing")} 
       onClaim = {handleClaim}
       claimedDrops={claimedDrops}
+      claiming={claiming}
+
       />
     )}
     {currentView === "provider" && (

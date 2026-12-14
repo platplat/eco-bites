@@ -29,6 +29,24 @@ function StudentView(props) {
 
   }, []);
 
+  useEffect(() => {
+  if (!props.claimedDrops.length) return;
+
+  async function refreshFoodDrops() {
+    const { data, error } = await supabase
+      .from("food_drops")
+      .select("*");
+
+    if (error) {
+      console.error("Refresh error:", error);
+    } else {
+      setDrops(data);
+    }
+  }
+
+  refreshFoodDrops();
+}, [props.claimedDrops]);
+
   
   const[searchTerm, setSearchTerm] = useState(""); // State for the search term
   // Which pill is currently selected. "All" means show everything.
@@ -103,7 +121,16 @@ function StudentView(props) {
             <h4>Pickup Pass</h4>
             <p>Food: {drop.title}</p>
             <p>Location: {drop.location}</p>
-            <p>Expires at: {drop.expiry || "Not set"}</p>
+            
+            <p>
+              Expires at: {drop.expiry
+              ? new Date(drop.expiry).toLocaleString("en-IE", {
+                timeZone: "Europe/Dublin"
+              })
+              : "Not set"
+              }
+            </p>
+
             </div>
           ))}
         
@@ -113,6 +140,7 @@ function StudentView(props) {
           key ={drop.id}
           drop = {drop}
           onClaim={props.onClaim}
+          claiming={props.claiming}
           />
 
         ))}
