@@ -32,7 +32,7 @@ function StudentDashboard(props) {
 
         const { data, error } = await supabase
         .from('claims')   // FROM claims
-        .select('*, food_drops(*)');  // SELECT all joined with food_drops
+        .select('*, food_drops(*, providers(*))');  // SELECT all joined with food_drops
         
         if (error) {
             console.error("Error fetching user claims:", error);
@@ -125,7 +125,7 @@ function StudentDashboard(props) {
 
         {!loading && !errorMessage && filteredClaims.length > 0 && (
           <div className="claims-list">
-            {filteredClaims.map((claim) => {
+            {filteredClaims.sort().map((claim) => {
               const active = isClaimActive(claim);
 
               return (
@@ -135,7 +135,7 @@ function StudentDashboard(props) {
                 onClick={() => props.viewPickupPass(claim)}
               >
                 <div className="claim-card-header">
-                  <h4 className="claim-title">{claim.food_drops?.title || "Food Drop"}</h4>
+                  <h4 className="claim-title">{claim.food_drops?.title}</h4>
                     <span
                       className={
                         active ? "claim-badge" : "claim-badge claim-badge-expired"
@@ -144,8 +144,8 @@ function StudentDashboard(props) {
                       {active ? "✅ Active" : "❌ Expired"}
                     </span>
                   </div>
-                  <p className="claim-location">📍 {claim.food_drops?.location || "Campus Location"}
-                  </p>
+                  <p className="claim-provider"><b>{claim.food_drops.providers?.provider_name}</b></p>
+                  <p className="claim-location">📍 {claim.food_drops.providers?.location}</p>
                   <p className="claim-countdown">
                     ⌛ {active ? "Expires" : "Expired"} {formatExpiry(claim.food_drops?.expiry)}
                   </p>
