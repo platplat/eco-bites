@@ -2,59 +2,65 @@ import React, { useEffect, useState } from "react";
 import "../styles.css";
 import ecobites_logo from "../assets/ecobites_full_logo.png";
 import spice_coders_logo from "../assets/spicecoders_icon.png";
-import { supabase } from '../supabaseClient';
+import { supabase } from "../supabaseClient";
 
+// Filter options for the student's claimed pickup passes
 const PASS_FILTERS = ["All", "Active", "Expired"];
 
+// Returns true when a claim's food drop has a future expiry timestamp.
 function isClaimActive(claim) {
   if (!claim.food_drops?.expiry) return false;
   return new Date(claim.food_drops.expiry) > Date.now();
 }
 
+// Formats an ISO expiry timestamp.
 function formatExpiry(expiry) {
   if (!expiry) return "No expiry set";
   return new Date(expiry).toLocaleString("en-ie");
 }
 
+// Student impact summary and pickup passes view.
 function StudentDashboard(props) {
+  const [claims, setClaims] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [selectedFilter, setSelectedFilter] = useState("All");
 
-    const [claims, setClaims] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [errorMessage, setErrorMessage] = useState("");
-    const [selectedFilter, setSelectedFilter] = useState("All");
+  // Get claims from Supabase
+  useEffect(() => {
+    async function fetchUserClaims() {
+      setLoading(true);
+      setErrorMessage("");
 
-    // Get claims from Supabase
-    useEffect(() => { 
-      async function fetchUserClaims() {
-        setLoading(true);
-        setErrorMessage("");
+      const { data, error } = await supabase
+        .from("claims") // FROM claims
+        .select("*, food_drops(*, providers(*))"); // SELECT all joined with food_drops joined with providers
 
-        const { data, error } = await supabase
-        .from('claims')   // FROM claims
-        .select('*, food_drops(*, providers(*))');  // SELECT all joined with food_drops joined with providers
+      if (error) {
+        console.error("Error fetching user claims:", error);
+        setErrorMessage("Could not load your pickup passes. Please try again.");
+      } else {
+        // Sort by expiry descending
+        const sortedClaims = [...data].sort((a, b) => {
+          const dateA = new Date(a.food_drops.expiry);
+          const dateB = new Date(b.food_drops.expiry);
+          return dateB - dateA;
+        });
 
-        if (error) {
-          console.error("Error fetching user claims:", error);
-          setErrorMessage("Could not load your pickup passes. Please try again.");
-        } else {
-            // Sort by expiry descending
-            const sortedClaims = [...data].sort((a, b) => {
-            const dateA = new Date(a.food_drops.expiry);
-            const dateB = new Date(b.food_drops.expiry);
-              return dateB - dateA;
-            })
-
-            setClaims(sortedClaims);
-        }
-        setLoading(false);
+        setClaims(sortedClaims);
       }
-        fetchUserClaims();
-    }, []);
+      setLoading(false);
+    }
 
+    fetchUserClaims();
+  }, []);
+
+  // Calculate student impact metrics from claimed drops (2.5 kg CO2 estimated per meal)
   const activeClaims = claims.filter((claim) => isClaimActive(claim));
   const mealsSaved = claims.length;
   const co2Saved = (mealsSaved * 2.5).toFixed(1);
 
+  // Filter passes according to the selected pill ("All", "Active", or "Expired")
   const filteredClaims = claims.filter((claim) => {
     if (selectedFilter === "Active") return isClaimActive(claim);
     if (selectedFilter === "Expired") return !isClaimActive(claim);
@@ -62,23 +68,22 @@ function StudentDashboard(props) {
   });
 
   return (
-  <div className="app-container">
-    <img className="header-logo" src={ecobites_logo} alt="EcoBites logo" />
+    <div className="app-container">
+      {/* Header logo and page title */}
+      <img className="header-logo" src={ecobites_logo} alt="EcoBites logo" />
       <h2>My Impact & Claims</h2>
 
-    <nav className="nav-menu">
-
-      <button
+      <nav className="nav-menu">
+        <button
           className="nav-button"
           onClick={() => props.onBack()}
         >
-      ← Back to Food Drops
-      </button>
+          ← Back to Food Drops
+        </button>
+      </nav>
 
-    </nav>
-
-
-    <main className="main-content">
+      <main className="main-content">
+        {/* Impact summary cards */}
         <div className="impact-summary">
           <div className="impact-card">
             <span className="impact-value">{mealsSaved}</span>
@@ -96,6 +101,7 @@ function StudentDashboard(props) {
 
         <h3>Pick up passes</h3>
 
+        {/* Pass status filter pills */}
         <div className="category-pills">
           {PASS_FILTERS.map((filter) => (
             <button
@@ -109,6 +115,7 @@ function StudentDashboard(props) {
           ))}
         </div>
 
+        {/* Loading, error, and empty state messages */}
         {loading && (
           <p className="no-results-message">Loading your pickup passes...</p>
         )}
@@ -127,19 +134,20 @@ function StudentDashboard(props) {
           </p>
         )}
 
+        {/* Clickable claim cards opening the QR pickup pass */}
         {!loading && !errorMessage && filteredClaims.length > 0 && (
           <div className="claims-list">
             {filteredClaims.sort().map((claim) => {
               const active = isClaimActive(claim);
 
               return (
-              <div
-                key={claim.id}
-                className={active ? "claim-card" : "claim-card claim-card-expired"}
-                onClick={() => props.viewPickupPass(claim)}
-              >
-                <div className="claim-card-header">
-                  <h4 className="claim-title">{claim.food_drops?.title}</h4>
+                <div
+                  key={claim.id}
+                  className={active ? "claim-card" : "claim-card claim-card-expired"}
+                  onClick={() => props.viewPickupPass(claim)}
+                >
+                  <div className="claim-card-header">
+                    <h4 className="claim-title">{claim.food_drops?.title}</h4>
                     <span
                       className={
                         active ? "claim-badge" : "claim-badge claim-badge-expired"
@@ -148,8 +156,12 @@ function StudentDashboard(props) {
                       {active ? "✅ Active" : "❌ Expired"}
                     </span>
                   </div>
-                  <p className="claim-provider"><b>{claim.food_drops.providers?.provider_name}</b></p>
-                  <p className="claim-location">📍 {claim.food_drops.providers?.location}</p>
+                  <p className="claim-provider">
+                    <b>{claim.food_drops.providers?.provider_name}</b>
+                  </p>
+                  <p className="claim-location">
+                    📍 {claim.food_drops.providers?.location}
+                  </p>
                   <p className="claim-countdown">
                     ⌛ {active ? "Expires" : "Expired"} {formatExpiry(claim.food_drops?.expiry)}
                   </p>
@@ -158,15 +170,19 @@ function StudentDashboard(props) {
             })}
           </div>
         )}
-    </main>
+      </main>
 
-    <footer className="footer">
-      <img className="spice-coders-logo" src={spice_coders_logo} alt="SpiceCoders logo"/>
-      SpiceCoders
-    </footer>
-
-  </div>
+      <footer className="footer">
+        <img
+          className="spice-coders-logo"
+          src={spice_coders_logo}
+          alt="SpiceCoders logo"
+        />
+        SpiceCoders
+      </footer>
+    </div>
   );
 }
 
 export default StudentDashboard;
+

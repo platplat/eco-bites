@@ -1,46 +1,55 @@
+-- =============================================================================
 -- TABLES
+-- =============================================================================
 
+-- Campus food provider profiles linked 1:1 with Supabase auth.users
 CREATE TABLE public.providers (
-  id uuid NOT NULL,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
-  provider_name character varying NOT NULL,
-  location character varying NOT NULL,
-  closing_time time with time zone,
-  CONSTRAINT providers_pkey PRIMARY KEY (id),
+  id            uuid                        NOT NULL,
+  created_at    timestamp with time zone    NOT NULL DEFAULT now(),
+  provider_name character varying           NOT NULL,
+  location      character varying           NOT NULL,
+  closing_time  time with time zone,
+  CONSTRAINT providers_pkey    PRIMARY KEY (id),
   CONSTRAINT providers_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id)
 );
 
+-- Surplus food listings posted by providers
 CREATE TABLE public.food_drops (
-  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
-  title character varying NOT NULL DEFAULT ''::character varying,
-  quantity bigint NOT NULL,
+  id           bigint                   GENERATED ALWAYS AS IDENTITY NOT NULL,
+  created_at   timestamp with time zone NOT NULL DEFAULT now(),
+  title        character varying        NOT NULL DEFAULT ''::character varying,
+  quantity     bigint                   NOT NULL,
   dietary_tags text[],
-  expiry timestamp with time zone,
-  provider_id uuid NOT NULL DEFAULT auth.uid(),
-  CONSTRAINT food_drops_pkey PRIMARY KEY (id),
+  expiry       timestamp with time zone,
+  provider_id  uuid                     NOT NULL DEFAULT auth.uid(),
+  CONSTRAINT food_drops_pkey             PRIMARY KEY (id),
   CONSTRAINT food_drops_provider_id_fkey FOREIGN KEY (provider_id) REFERENCES public.providers(id)
 );
 
+-- Student pickup claims referencing a food drop and the claiming user
 CREATE TABLE public.claims (
-  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
-  drop_id bigint NOT NULL,
-  student_id uuid NOT NULL DEFAULT auth.uid(),
+  id          bigint                   GENERATED ALWAYS AS IDENTITY NOT NULL,
+  created_at  timestamp with time zone NOT NULL DEFAULT now(),
+  drop_id     bigint                   NOT NULL,
+  student_id  uuid                     NOT NULL DEFAULT auth.uid(),
   provider_id uuid,
-  CONSTRAINT claims_pkey PRIMARY KEY (id),
-  CONSTRAINT claims_drop_id_fkey FOREIGN KEY (drop_id) REFERENCES public.food_drops(id),
-  CONSTRAINT claims_student_id_fkey FOREIGN KEY (student_id) REFERENCES auth.users(id),
+  CONSTRAINT claims_pkey             PRIMARY KEY (id),
+  CONSTRAINT claims_drop_id_fkey     FOREIGN KEY (drop_id)     REFERENCES public.food_drops(id),
+  CONSTRAINT claims_student_id_fkey  FOREIGN KEY (student_id)  REFERENCES auth.users(id),
   CONSTRAINT claims_provider_id_fkey FOREIGN KEY (provider_id) REFERENCES auth.users(id)
 );
 
+-- =============================================================================
 -- FUNCTIONS
+-- =============================================================================
 
+-- Atomically claims one unit of a food drop for the authenticated student,
+-- enforcing a daily limit of one claim per student (Europe/Dublin timezone).
 CREATE OR REPLACE FUNCTION public.claim_food_drop(p_drop_id bigint)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
+  RETURNS void
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path TO ''
 AS $function$
 BEGIN
   -- Check that the student is logged in
@@ -80,32 +89,41 @@ BEGIN
 END;
 $function$;
 
+-- =============================================================================
 -- RLS POLICIES
+-- =============================================================================
 
-ALTER TABLE public.claims ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.providers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.claims     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.providers  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.food_drops ENABLE ROW LEVEL SECURITY;
 
+-- Claims: students can insert their own claims
 CREATE POLICY "Enable insert for authenticated students based on user_id"
   ON public.claims AS PERMISSIVE FOR INSERT TO authenticated
   WITH CHECK (((auth.uid() = student_id) AND (((auth.jwt() -> 'user_metadata'::text) ->> 'role'::text) = 'student'::text)));
 
+-- Claims: students and providers can read claims associated with their user ID
 CREATE POLICY "Enable read access for authenticated users based on user_id"
   ON public.claims AS PERMISSIVE FOR SELECT TO authenticated
   USING (((( SELECT auth.uid() AS uid) = student_id) OR (( SELECT auth.uid() AS uid) = provider_id)));
 
+-- Providers: any authenticated user can read provider details (name, location, closing time)
 CREATE POLICY "Enable read access for authenticated users"
   ON public.providers AS PERMISSIVE FOR SELECT TO authenticated
   USING (true);
 
+-- Food drops: only authenticated providers can insert new food drops
 CREATE POLICY "Enable insert for authenticated providers"
   ON public.food_drops AS PERMISSIVE FOR INSERT TO authenticated
   WITH CHECK ((((auth.jwt() -> 'user_metadata'::text) ->> 'role'::text) = 'provider'::text));
 
+-- Food drops: providers can only view their own food drops
 CREATE POLICY "Enable providers to view their own data only"
   ON public.food_drops AS PERMISSIVE FOR SELECT TO authenticated
   USING ((( SELECT auth.uid() AS uid) = provider_id));
 
+-- Food drops: students can read all available food drops
 CREATE POLICY "Enable read access for authenticated students"
   ON public.food_drops AS PERMISSIVE FOR SELECT TO authenticated
   USING ((((auth.jwt() -> 'user_metadata'::text) ->> 'role'::text) = 'student'::text));
+

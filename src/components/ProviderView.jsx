@@ -5,26 +5,33 @@ import spice_coders_logo from "../assets/spicecoders_icon.png";
 import { supabase } from "../supabaseClient";
 import FoodCard from "./FoodCard";
 
+// Portal for campus food providers to create new food drops and view their listings.
 function ProviderView(props) {
+  // Food drops and form toggle state
   const [drops, setDrops] = useState([]);
   const [showForm, setShowForm] = useState(false);
+
+  // Controlled form inputs for a new food drop
   const [title, setTitle] = useState("");
   const [quantity, setQuantity] = useState("");
   const [expiry, setExpiry] = useState("");
   const [dietaryTags, setDietaryTags] = useState([]);
+
+  // Validation, submission, and provider metadata state
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [closingTime, setClosingTime] = useState("");
 
+  // Date strings (YYYY-MM-DD) for the Today / Tomorrow expiry quick-select buttons
   const today = new Date();
   const tomorrow = new Date();
   tomorrow.setDate(today.getDate() + 1);
 
-  const todayDate = today.toISOString().slice(0,10);
-  const tomorrowDate = tomorrow.toISOString().slice(0,10);
+  const todayDate = today.toISOString().slice(0, 10);
+  const tomorrowDate = tomorrow.toISOString().slice(0, 10);
 
-  // Fetch food drops added by provider
+  // Fetch food drops added by provider (re-runs after a successful submission)
   useEffect(() => {
     async function fetchProviderDrops() {
       const { data, error } = await supabase
@@ -45,10 +52,10 @@ function ProviderView(props) {
   useEffect(() => {
     async function fetchClosingTime() {
       const { data, error } = await supabase
-      .from("providers")
-      .select("closing_time")
-      .eq("id", props.user.id)
-      .single();
+        .from("providers")
+        .select("closing_time")
+        .eq("id", props.user.id)
+        .single();
 
       if (error) {
         console.error("Error fetching provider info:", error);
@@ -60,68 +67,70 @@ function ProviderView(props) {
     fetchClosingTime();
   }, []);
 
-function handleValidate() {
-  const newErrors = {};
+  // Validate form inputs and populate field-level error messages.
+  function handleValidate() {
+    const newErrors = {};
 
-  if (!title.trim()) newErrors.title = "Food title is required.";
-  if (!quantity || quantity <= 0) newErrors.quantity = "Quantity must be greater than 0.";
-  if (!expiry) {
-    newErrors.expiry = "Pickup expiry is required.";
-  } else if (new Date(expiry) <= new Date()) {
-    newErrors.expiry = "Pickup expiry cannot be in the past.";
+    if (!title.trim()) newErrors.title = "Food title is required.";
+    if (!quantity || quantity <= 0) newErrors.quantity = "Quantity must be greater than 0.";
+    if (!expiry) {
+      newErrors.expiry = "Pickup expiry is required.";
+    } else if (new Date(expiry) <= new Date()) {
+      newErrors.expiry = "Pickup expiry cannot be in the past.";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   }
 
-  setErrors(newErrors);
-  return Object.keys(newErrors).length === 0;
-}
+  // Validate and insert a new food drop record into Supabase.
+  async function handleSubmit() {
+    if (!handleValidate()) return;
 
-async function handleSubmit() {
-  if (!handleValidate()) return;
+    setLoading(true);
+    setErrors({});
+    setSuccess(false);
 
-  setLoading(true);
-  setErrors({});
-  setSuccess(false);
+    const { error } = await supabase.from("food_drops").insert([
+      {
+        title: title,
+        quantity: parseInt(quantity),
+        expiry: expiry,
+        dietary_tags: dietaryTags,
+      },
+    ]);
 
-  const { error } = await supabase.from("food_drops").insert([
-    {
-      title: title,
-      quantity: parseInt(quantity),
-      expiry: expiry,
-      dietary_tags: dietaryTags
-    },
-  ]);
+    setLoading(false);
 
-  setLoading(false);
-
-  if (error) {
-    setErrors({ submit: "Failed to submit: " + error.message });
-  } else {
-    setSuccess(true);
-    setTitle("");
-    setQuantity("");
-    setExpiry(`${todayDate}T${closingTime.slice(0,8)}`);
-    setDietaryTags([]);
-    setShowForm(false); // Hide form on successful submit
+    if (error) {
+      setErrors({ submit: "Failed to submit: " + error.message });
+    } else {
+      setSuccess(true);
+      setTitle("");
+      setQuantity("");
+      setExpiry(`${todayDate}T${closingTime.slice(0, 8)}`);
+      setDietaryTags([]);
+      setShowForm(false); // Hide form on successful submit
+    }
   }
-}
-
 
   return (
-  <div className="app-container">
-    <img className="header-logo" src={ecobites_logo} alt="EcoBites logo" />
-    <h2>Welcome, Provider!</h2>
+    <div className="app-container">
+      {/* Header logo and greeting */}
+      <img className="header-logo" src={ecobites_logo} alt="EcoBites logo" />
+      <h2>Welcome, Provider!</h2>
 
-    <nav className="nav-menu">
-
-      <button
+      <nav className="nav-menu">
+        <button
           className="nav-button"
           onClick={() => props.onLogout()}
         >
-      📲 Logout
-      </button>
-    </nav>
+          📲 Logout
+        </button>
+      </nav>
 
       <main className="main-content">
+        {/* Toggle button to show or cancel the create-drop form */}
         <div style={{ margin: "1rem 0" }}>
           <button
             className="nav-button"
@@ -135,32 +144,33 @@ async function handleSubmit() {
           </button>
         </div>
 
+        {/* New food drop creation form */}
         {showForm && (
           <div className="provider-form" style={{ marginBottom: "2rem" }}>
             <h3>Create New Food Drop</h3>
 
+            {/* Food title input */}
             <label>Food Title:</label>
-
             {errors.title && <p className="error">{errors.title}</p>}
-
             <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Enter food name"
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Enter food name"
             />
 
+            {/* Quantity input */}
             <label>Quantity:</label>
             {errors.quantity && <p className="error">{errors.quantity}</p>}
-
             <input
-            type="number"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-            placeholder="Enter quantity"
-            min="1"
+              type="number"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              placeholder="Enter quantity"
+              min="1"
             />
 
+            {/* Pickup expiry quick-select buttons and datetime picker */}
             <label>Pickup Expiry:</label>
             {errors.expiry && <p className="error">{errors.expiry}</p>}
 
@@ -169,7 +179,7 @@ async function handleSubmit() {
                 type="button"
                 className={`pill ${expiry.startsWith(todayDate) ? "pill-active" : ""}`}
                 onClick={() =>
-                  setExpiry(`${todayDate}T${closingTime.slice(0,8)}`)
+                  setExpiry(`${todayDate}T${closingTime.slice(0, 8)}`)
                 }
               >
                 Today
@@ -178,7 +188,7 @@ async function handleSubmit() {
                 type="button"
                 className={`pill ${expiry.startsWith(tomorrowDate) ? "pill-active" : ""}`}
                 onClick={() =>
-                  setExpiry(`${tomorrowDate}T${closingTime.slice(0,8)}`)
+                  setExpiry(`${tomorrowDate}T${closingTime.slice(0, 8)}`)
                 }
               >
                 Tomorrow
@@ -186,72 +196,86 @@ async function handleSubmit() {
             </div>
 
             <input
-            type="datetime-local"
-            value={expiry}
-            onChange={(e) => setExpiry(e.target.value)}
+              type="datetime-local"
+              value={expiry}
+              onChange={(e) => setExpiry(e.target.value)}
             />
 
+            {/* Dietary tag checkboxes */}
             <label>Dietary Tags:</label>
 
             <label>
               <input
-              type="checkbox"
-              checked={dietaryTags.includes("Vegetarian")}
-              onChange={(e) => {
-                if (e.target.checked) {
-                  setDietaryTags([...dietaryTags, "Vegetarian"]);
-                } else {
-                  setDietaryTags(dietaryTags.filter(tag => tag !== "Vegetarian"));
-                }
-              }}
+                type="checkbox"
+                checked={dietaryTags.includes("Vegetarian")}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setDietaryTags([...dietaryTags, "Vegetarian"]);
+                  } else {
+                    setDietaryTags(dietaryTags.filter((tag) => tag !== "Vegetarian"));
+                  }
+                }}
               />
-               Vegetarian
-               </label>
-               <label>
-                <input
+              Vegetarian
+            </label>
+
+            <label>
+              <input
                 type="checkbox"
                 checked={dietaryTags.includes("Vegan")}
                 onChange={(e) => {
                   if (e.target.checked) {
                     setDietaryTags([...dietaryTags, "Vegan"]);
                   } else {
-                    setDietaryTags(dietaryTags.filter(tag => tag !== "Vegan"));
+                    setDietaryTags(dietaryTags.filter((tag) => tag !== "Vegan"));
                   }
                 }}
-                />
-                Vegan
-                </label>
+              />
+              Vegan
+            </label>
 
-                <label>
-                  <input
-                  type="checkbox"
-                  checked={dietaryTags.includes("Gluten-free")}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      setDietaryTags([...dietaryTags, "Gluten-free"]);
-                    } else {
-                      setDietaryTags(dietaryTags.filter(tag => tag !== "Gluten-free"));
-                    }
-                    }}
-                    />
-                    Gluten-free
-                    </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={dietaryTags.includes("Gluten-free")}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setDietaryTags([...dietaryTags, "Gluten-free"]);
+                  } else {
+                    setDietaryTags(dietaryTags.filter((tag) => tag !== "Gluten-free"));
+                  }
+                }}
+              />
+              Gluten-free
+            </label>
 
             {errors.submit && <p className="error">{errors.submit}</p>}
 
-            <button className="submit-button" type="button" onClick={handleSubmit} disabled={loading}>
+            <button
+              className="submit-button"
+              type="button"
+              onClick={handleSubmit}
+              disabled={loading}
+            >
               {loading ? "Submitting..." : "Submit Food Drop"}
             </button>
-
           </div>
         )}
 
-        {success && <p className="success" style={{ textAlign: "center" }}>Food drop submitted successfully!</p>}
+        {/* Confirmation message after a successful submission */}
+        {success && (
+          <p className="success" style={{ textAlign: "center" }}>
+            Food drop submitted successfully!
+          </p>
+        )}
 
+        {/* List of food drops belonging to this provider */}
         <h3>Your Food Drops</h3>
         <div className="food-list">
           {drops.length === 0 ? (
-            <p style={{ textAlign: "center", color: "#64748b" }}>No food drops added yet.</p>
+            <p style={{ textAlign: "center", color: "#64748b" }}>
+              No food drops added yet.
+            </p>
           ) : (
             drops.map((drop) => (
               <FoodCard key={drop.id} drop={drop} />
@@ -260,15 +284,15 @@ async function handleSubmit() {
         </div>
       </main>
 
-<footer className="footer">
-  <img
-    className="spice-coders-logo"
-    src={spice_coders_logo}
-    alt="SpiceCoders logo"
-  />
-  SpiceCoders
-</footer>
-</div>
+      <footer className="footer">
+        <img
+          className="spice-coders-logo"
+          src={spice_coders_logo}
+          alt="SpiceCoders logo"
+        />
+        SpiceCoders
+      </footer>
+    </div>
   );
 }
 
