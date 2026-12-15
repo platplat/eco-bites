@@ -1,3 +1,4 @@
+/* Global & layout styles */
 html, body {
   margin: 0;
   padding: 0;
@@ -71,6 +72,172 @@ html, body {
   width: auto;
 }
 
+/* LoginScreen styles */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 320px;
+  margin: 0 auto 1rem auto;
+  text-align: left;
+}
+
+.login-hint {
+  margin: 0 0 0.25rem 0;
+  color: #475569;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.account-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.account-button {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.account-button:hover {
+  background: #e2e8f0;
+}
+
+.login-label {
+  font-size: 0.85rem;
+  color: #475569;
+  font-weight: bold;
+}
+
+.login-input {
+  padding: 8px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.login-input:focus {
+  outline: 2px solid #15803D;
+  outline-offset: 1px;
+}
+
+.login-error {
+  margin: 0.25rem 0;
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+/* Search bar styles */
+.search-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;       /* centres the label and input */
+  gap: 0.4rem;
+  max-width: 600px;          /* same width as pills and food list */
+  margin: 0 auto;
+  padding: 1rem 1rem 0 1rem; /* same padding as .category-pills */
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.search-label {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #15803D; 
+}
+
+.search-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 40px;          /* CHANGED: equal 40px each side, so the text stays centred and clear of the icon */
+  text-align: center;
+  border: 1px solid #a9e77a;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #0F172A;
+  font-family: inherit;
+  font-size: 0.95rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  background-image: url("./src/assets/green_search_icon.png"); /* NEW: your icon file */
+  background-repeat: no-repeat;                      /* NEW: show it once */
+  background-position: 10px center;                  /* NEW: 14px from the left edge, vertically centred */
+  background-size: 18px 18px;                        /* NEW: icon size; raise or lower to taste */
+}
+
+.search-input ::placeholder {
+  color: #b4b8bd;
+}
+
+.search-input:focus {
+  outline: 2px solid #15803D;   /* same focus style as .login-input */
+  border-color: #15803D;
+}
+
+.search-input:focus::placeholder {
+   color: transparent; }
+
+.no-results-message {
+  margin: 1rem auto;
+  padding: 10px 16px;
+  max-width: 600px;
+  box-sizing: border-box;
+  color: #475569;
+  background: #f1f5f9;          /* same soft grey as .tag and .pill */
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;           /* same as .food-card */
+  font-size: 0.9rem;
+}
+
+/* Category pills styles */
+.category-pills {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 1rem 1rem 0 1rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.pill {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.pill:hover,
+.pill:active,
+.pill:focus {
+  background: #e2e8f0;
+}
+
+.pill-active {
+  background: #15803D !important;
+  color: white !important;
+  border-color: #15803D !important;
+  font-weight: bold;
+}
+
 /* FoodCard styles */
 .food-list {
   display: flex;
@@ -140,166 +307,7 @@ html, body {
   border: 1px solid #e2e8f0;
 }
 
-/* LoginScreen styles (#15) */
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-width: 320px;
-  margin: 0 auto 1rem auto;
-  text-align: left;
-}
-
-.login-hint {
-  margin: 0 0 0.25rem 0;
-  color: #475569;
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-.account-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  justify-content: center;
-  margin-bottom: 0.75rem;
-}
-
-.account-button {
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #e2e8f0;
-  border-radius: 999px;
-  padding: 5px 14px;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-.account-button:hover {
-  background: #e2e8f0;
-}
-
-.login-label {
-  font-size: 0.85rem;
-  color: #475569;
-  font-weight: bold;
-}
-
-.login-input {
-  padding: 8px 10px;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  font-size: 0.9rem;
-}
-
-.login-input:focus {
-  outline: 2px solid #15803D;
-  outline-offset: 1px;
-}
-
-.login-error {
-  margin: 0.25rem 0;
-  color: #b91c1c;
-  background: #fee2e2;
-  border: 1px solid #fecaca;
-  border-radius: 6px;
-  padding: 6px 10px;
-  font-size: 0.85rem;
-}
-
-/* Category pills styles (#12) */
-.category-pills {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: center;
-  flex-wrap: wrap;
-  padding: 1rem 1rem 0 1rem;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.search-bar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;       /* centres the label and input */
-  gap: 0.4rem;
-  max-width: 600px;          /* same width as pills and food list */
-  margin: 0 auto;
-  padding: 1rem 1rem 0 1rem; /* same padding as .category-pills */
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.search-label {
-  font-size: 0.85rem;
-  font-weight: bold;
-  color: #15803D; 
-}
-.search-input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px 40px;          /* CHANGED: equal 40px each side, so the text stays centred and clear of the icon */
-  text-align: center;
-  border: 1px solid #a9e77a;
-  border-radius: 999px;
-  background-color: #ffffff;
-  color: #0F172A;
-  font-family: inherit;
-  font-size: 0.95rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  transition: border-color 0.15s, box-shadow 0.15s;
-
-  background-image: url("./src/assets/green_search_icon.png"); /* NEW: your icon file */
-  background-repeat: no-repeat;                      /* NEW: show it once */
-  background-position: 10px center;                  /* NEW: 14px from the left edge, vertically centred */
-  background-size: 18px 18px;                        /* NEW: icon size; raise or lower to taste */
-}
-.search-input ::placeholder {
-  color: #b4b8bd;
-}
-.search-input:focus {
-  outline: 2px solid #15803D;   /* same focus style as .login-input */
-  border-color: #15803D;
-}
-.search-input:focus::placeholder {
-   color: transparent; }
-
-.no-results-message {
-  margin: 1rem auto;
-  padding: 10px 16px;
-  max-width: 600px;
-  box-sizing: border-box;
-  color: #475569;
-  background: #f1f5f9;          /* same soft grey as .tag and .pill */
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;           /* same as .food-card */
-  font-size: 0.9rem;
-}
-
-.pill {
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #e2e8f0;
-  border-radius: 999px;
-  padding: 6px 16px;
-  font-size: 0.875rem;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-}
-
-.pill:hover,
-.pill:active,
-.pill:focus {
-  background: #e2e8f0;
-}
-
-.pill-active {
-  background: #15803D !important;
-  color: white !important;
-  border-color: #15803D !important;
-  font-weight: bold;
-}
+/* ProviderView styles */
 .provider-form {
   display: flex;
   flex-direction: column;
