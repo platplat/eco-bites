@@ -22,8 +22,8 @@ function PickupPass(props) {
 
   const expiry = props.claim.food_drops?.expiry;
   const isActive = expiry && new Date(expiry) > Date.now();
-  const providerName = props.claim.food_drops?.provider_name || "Campus Provider";
-  const location = props.claim.food_drops?.location || "Campus Location";
+  const providerName = props.claim.food_drops.providers.provider_name || "Campus Provider";
+  const location = props.claim.food_drops.providers.location || "Campus Location";
 
     return (
     <div className="app-container">
