@@ -1,9 +1,10 @@
 import React from "react";
 
-// The four filter options required by issue #12.
-// "All" means no filtering; the other three match a drop's dietaryTags.
+// Dietary filter options shown as pill buttons.
+// "All" means no filtering; the other options match a drop's dietary_tags.
 const CATEGORIES = ["All", "Vegan", "Vegetarian", "Gluten-Free", "Dairy-Free", "Halal"];
 
+// Renders clickable filter pills for narrowing food drops by dietary category.
 function CategoryPills(props) {
   const { selectedCategory, onSelectCategory } = props;
 
@@ -25,3 +26,4 @@ function CategoryPills(props) {
 }
 
 export default CategoryPills;
+
