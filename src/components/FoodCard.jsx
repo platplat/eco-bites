@@ -17,13 +17,12 @@ function FoodCard(props) {
         ))}
       </div>
       <button
-      type = "button"
-      onClick={() => props.onClaim(drop.id)}
-      disabled={drop.quantity <= 0 || props.claiming}
+        className="claim-button"
+        onClick={() => props.onClaim(drop.id)}
+        disabled={drop.quantity <= 0 || props.claiming}
       >
-        Claim
-        </button>
-
+      Claim
+      </button>
     </div>
   );
 }
