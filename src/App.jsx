@@ -60,6 +60,7 @@ async function logout() {
     )}
     {currentView === "student" && (
       <StudentView
+        user={user}
         onLogout={() => logout()}
         onDashboard={() => setCurrentView("studentDashboard")}
       />
@@ -75,7 +76,10 @@ async function logout() {
       />
     )}
     {currentView === "provider" && (
-      <ProviderView onLogout={() => logout()} />
+      <ProviderView
+        user={user}
+        onLogout={() => logout()}
+      />
     )}
     {currentView === "pickupPass" && (
       <PickupPass
