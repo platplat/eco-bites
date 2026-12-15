@@ -25,26 +25,30 @@ function StudentDashboard(props) {
 
     // Get claims from Supabase
     useEffect(() => { 
-
-        async function fetchUserClaims() {
+      async function fetchUserClaims() {
         setLoading(true);
         setErrorMessage("");
 
         const { data, error } = await supabase
         .from('claims')   // FROM claims
         .select('*, food_drops(*, providers(*))');  // SELECT all joined with food_drops joined with providers
-        
+
         if (error) {
-            console.error("Error fetching user claims:", error);
-            setErrorMessage("Could not load your pickup passes. Please try again.");
+          console.error("Error fetching user claims:", error);
+          setErrorMessage("Could not load your pickup passes. Please try again.");
         } else {
-            setClaims(data);     // If no error, set claims to the data retrieved
-        }
-      setLoading(false);
-        }
+            // Sort by expiry descending
+            const sortedClaims = [...data].sort((a, b) => {
+            const dateA = new Date(a.food_drops.expiry);
+            const dateB = new Date(b.food_drops.expiry);
+              return dateB - dateA;
+            })
 
+            setClaims(sortedClaims);
+        }
+        setLoading(false);
+      }
         fetchUserClaims();
-
     }, []);
 
   const activeClaims = claims.filter((claim) => isClaimActive(claim));
