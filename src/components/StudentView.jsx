@@ -67,7 +67,8 @@ function StudentView(props) {
     async function fetchFoodDrops() {
       const { data, error } = await supabase
       .from("food_drops")   // FROM food_drops joined with providers
-      .select("*, providers(*)");         // SELECT all
+      .select("*, providers(*)") // SELECT all
+      .order("expiry", { ascending: false });         
       
       if (error) {
         console.error("Error fetching food drops:", error);
@@ -86,7 +87,8 @@ function StudentView(props) {
   async function refreshFoodDrops() {
     const { data, error } = await supabase
       .from("food_drops")
-      .select("*, providers(*)");
+      .select("*, providers(*)")
+      .order("expiry", { ascending: false });
 
     if (error) {
       console.error("Refresh error:", error);
@@ -131,9 +133,16 @@ function StudentView(props) {
 
       <button
           className="nav-button"
-          onClick={() => props.onGoHome()}
+          onClick={() => props.onDashboard()}
         >
-      📲 Logout
+      My Claims
+      </button>
+
+      <button
+          className="nav-button"
+          onClick={() => props.onLogout()}
+        >
+      Logout
       </button>
 
     </nav>
@@ -163,37 +172,13 @@ function StudentView(props) {
       />
       
       <div className="food-list">
-          {claimedDrops.length > 0 && (
-            <h3>My Pickup Passes</h3>
-          )} 
-
-        {claimedDrops.map((drop, index) => (
-          <div className="pickup-pass" key={index}>
-            <h4>Pickup Pass</h4>
-            <p>Food: {drop.title}</p>
-            <p>Location: {drop.providers?.location}</p>
-            
-            <p>
-              Expires at: {drop.expiry
-              ? new Date(drop.expiry).toLocaleString("en-IE", {
-                timeZone: "Europe/Dublin"
-              })
-              : "Not set"
-              }
-            </p>
-
-            </div>
-          ))}
-        
         {filteredDrops.map((drop) => (
-          
           <FoodCard
           key ={drop.id}
           drop = {drop}
           claiming={claiming}
           handleClaim={handleClaim}
           />
-
         ))}
       </div>
     

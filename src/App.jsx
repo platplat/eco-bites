@@ -1,13 +1,13 @@
 import React, { useState } from "react";
+import { supabase } from "./supabaseClient.js";
 
 // Import child components
 import LandingPage from "./components/LandingPage.jsx";
 import StudentView from "./components/StudentView.jsx";
+import StudentDashboard from "./components/StudentDashboard.jsx";
 import ProviderView from "./components/ProviderView.jsx";
 import LoginScreen from "./components/LoginScreen.jsx";
-
-// Supabase connection
-import { supabase } from "./supabaseClient";
+import PickupPass from "./components/PickupPass.jsx";
 
 function App() {
   // Top-level states managed by App.js
@@ -20,11 +20,24 @@ function App() {
   // nothing displays it yet.
   const [user, setUser] = useState(null);
 
+  const[selectedClaim, setSelectedClaim] = useState(null);
+
   // Called when the login form succeeds.
   function handleLogin(loggedInUser) {
     setUser(loggedInUser);
     setCurrentView(role);
   }
+
+async function logout() {
+  const { error } = await supabase.auth.signOut();
+  
+  if (error) {
+    console.error("Error signing out:", error.message);
+  } else {
+    setUser(null); // 👈 Clear the user state in React
+    setCurrentView("landing");
+  }
+}
 
   return (
   <div className="app">
@@ -46,16 +59,32 @@ function App() {
       />
     )}
     {currentView === "student" && (
-
-      <StudentView 
-      onGoHome={()=> setCurrentView("landing")} 
-      user={user}
+      <StudentView
+        user={user}
+        onLogout={() => logout()}
+        onDashboard={() => setCurrentView("studentDashboard")}
+      />
+    )}
+    {currentView === "studentDashboard" && (
+      <StudentDashboard
+        onBack={() => setCurrentView("student")}
+        viewPickupPass={(claim) => {
+          setSelectedClaim(claim)
+          setCurrentView("pickupPass")
+        }
+        }
       />
     )}
     {currentView === "provider" && (
       <ProviderView
-        onGoHome={() => setCurrentView("landing")}
         user={user}
+        onLogout={() => logout()}
+      />
+    )}
+    {currentView === "pickupPass" && (
+      <PickupPass
+        claim={selectedClaim}
+        onBack={() => setCurrentView("studentDashboard")}
       />
     )}
   </div>

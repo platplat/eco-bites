@@ -25,26 +25,26 @@ By facilitating food drop discovery, location details, and listings, EcoBites ai
 
 ## 🗺️ Project Roadmap
 
-- [x] **Phase 1: Core Architecture (Completed ✅)**
+- [x] **Phase 1: Core Architecture**
   - [x] **Single-Page View Routing:** Top-level conditional rendering in `App.js` using `useState` to swap between views
   - [x] **Custom Branding Integration:** Asset integration featuring custom PNG graphical branding
   - [x] **Automated CI/CD Pipeline:** Continuous deployment via GitHub Actions (`.github/workflows/deploy.yml`) that automatically builds and deploys updates to GitHub Pages
 
-- [ ] **Phase 2: Student View (In Progress 🏗️)**
+- [x] **Phase 2: Student View**
   - [x] **Search Bar:** Controlled input filtering `foodDrops` by title, location, or dietary tags using `.filter()`.
   - [x] **Dynamic Card Grid:** Rendering filtered items using `.map()` with unique `key` props.
   - [x] **Category Pills/Filters:** Quick filter buttons (`All`, `Vegan`, `Vegetarian`, `Gluten-Free`).
-  - [ ] **Claim Action & State Update:** "Claim" button that reduces available quantity in state and displays a pickup confirmation pass
-  - [ ] **Student Impact Dashboard:** Analytics view displaying total meals saved, estimated CO₂ offset, and personal claim history
+  - [x] **Claim Action & State Update:** "Claim" button that reduces available quantity in state and displays a pickup confirmation pass
+  - [x] **Student Impact Dashboard:** Analytics view displaying total meals saved, estimated CO₂ offset, and personal claim history
 
-- [ ] **Phase 3: Provider View (Planned 🔮)**
-  - [ ] **Controlled Form:** Input fields for Title, Location, Quantity, Expiry, and Tag checkboxes.
-  - [ ] **Validation:** Ensuring empty submissions are prevented.
-  - [ ] **Submission Handler**
+- [ ] **Phase 3: Provider View**
+  - [x] **Controlled Form:** Input fields for Title, Quantity, Expiry, and Tag checkboxes.
+  - [x] **Validation:** Ensuring empty submissions are prevented.
+  - [x] **Submission Handler**
   - [ ] **Provider Analytics:** Waste reduction summary metrics for campus food vendors
 
-- [ ] **Phase 4: API Integration & Data Fetching (Future 🚀)**
-  - [ ] Replace static data with dynamic API calls
+- [x] **Phase 4: API Integration & Data Fetching**
+  - [x] Replace static data with dynamic API calls
 
 <br>
 
@@ -71,18 +71,20 @@ ecobites/
 │   │   └── spicecoders_icon.png
 │   ├── components/
 │   │   ├── CategoryPills.jsx
+│   │   ├── Countdown.jsx
 │   │   ├── FoodCard.jsx
-│   │   ├── LandingPage.jsx      # Main entry screen
-│   │   ├── LoginScreen.jsx      # Login Screen
-│   │   ├── ProviderView.jsx     # Provider portal
-│   │   └── StudentView.jsx      # Student portal
-│   ├── data/
-│   │   ├── foodDrops.js
-│   │   ├── providers.js
-│   │   └── students.js
-│   ├── App.jsx                  # Top-level view router
+│   │   ├── LandingPage.jsx       # Main entry screen
+│   │   ├── LoginScreen.jsx       # Login Screen
+│   │   ├── ProviderView.jsx      # Provider portal
+│   │   ├── StudentDashboard.jsx
+│   │   └── StudentView.jsx       # Student portal
+│   ├── App.jsx                   # Top-level view router
 │   ├── index.jsx
-│   └── styles.css
+│   ├── styles.css
+│   └── supabaseClient.js
+├── supabase/
+│   └── schema.sql       # Database tables, RPC, and RLS policies
+├── .env.example
 ├── .gitignore
 ├── index.html
 ├── package-lock.json
@@ -105,27 +107,41 @@ You can view our live preview below, or continue to Local Setup & Execution if y
 
 #### Prerequisites
 
-Ensure you have Node.js (v14 or higher) and npm installed on your machine.
+- [Node.js](https://nodejs.org/) (v20 or higher) and npm installed on your machine
+- A [Supabase](https://supabase.com/) project created for EcoBites
 
 #### Steps
 
 1. **Clone the repository:**
-   ```
+   ```bash
    git clone https://github.com/platplat/eco-bites.git
    cd eco-bites
    ```
 
 2. **Install dependencies:**
-   ```
+   ```bash
    npm install
    ```
 
-3. **Start the local development server:**
+3. **Configure Supabase environment variables:**
+   Create a `.env.local` file in the project root (based on `.env.example`) and add your Supabase project credentials:
+   ```env
+   VITE_SUPABASE_URL=https://your-project.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-anon-key-here
    ```
+   > **Note:** `.env.local` is git-ignored. Without valid `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` values, login and food drop data fetching will fail.
+
+4. **Set up the Supabase database & users:**
+   - Open your Supabase project's **SQL Editor** and run [`supabase/schema.sql`](./supabase/schema.sql) to create the `providers`, `food_drops`, and `claims` tables, the `claim_food_drop(p_drop_id)` RPC function, and the Row Level Security (RLS) policies.
+   - In **Authentication → Users**, create users using the email format `<username>@ecobites.local` with `role` (`student` or `provider`) set in `user_metadata` (the login screen pre-fills `demo-student` / `demo-provider` with password `demo123` for demo accounts).
+   - For provider accounts, add a matching row in `public.providers` (where `providers.id` matches the provider's `auth.users.id`).
+
+5. **Start the local development server:**
+   ```bash
    npm start
    ```
 
-4. **Open in browser:**
+6. **Open in browser:**
    Navigate to `http://localhost:3000` to view the application in action.
 
 ---

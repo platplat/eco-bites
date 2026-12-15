@@ -115,7 +115,7 @@ async function handleSubmit() {
 
       <button
           className="nav-button"
-          onClick={() => props.onGoHome()}
+          onClick={() => props.onLogout()}
         >
       📲 Logout
       </button>
