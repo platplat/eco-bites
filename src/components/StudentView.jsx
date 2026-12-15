@@ -9,6 +9,57 @@ import { supabase } from '../supabaseClient';
 function StudentView(props) {
 
   const [drops, setDrops] = useState([]);
+  const [claimedDrops, setClaimedDrops] = useState([]);
+  const [claiming, setClaiming] = useState(false);
+
+  async function handleClaim(dropId) {
+
+    // Prevent multiple clicks while processing
+    if (claiming) return;
+    setClaiming(true);
+
+    try {
+      if (!props.user?.id) {
+        alert("Please log in first.");
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("food_drops")
+        .select("*")
+        .eq("id", dropId)
+        .single();
+
+        if (error) {
+          console.error("Error fetching food drop:", error);
+          alert(error.message)
+          return;
+        }
+        
+        if (data.quantity <= 0) {
+        alert("This food is out of stock.");
+        return;
+      }
+
+      const { error: claimError } = await supabase.rpc(
+        "claim_food_drop",
+        { p_drop_id: dropId }
+      );
+
+      if (claimError) {
+        console.error("Failed to save claim:", claimError);
+        alert(claimError.message);
+        return;
+      }
+
+      console.log("Claim saved!");
+      setClaimedDrops((prev) => [...prev, data]);
+
+    } finally {
+      // Reset processing state even if the claim fails
+      setClaiming(false);
+    }
+  }
 
   // Get food drops from SupaBase backend
   useEffect(() => { 
@@ -30,7 +81,7 @@ function StudentView(props) {
   }, []);
 
   useEffect(() => {
-  if (!props.claimedDrops.length) return;
+  if (!claimedDrops.length) return;
 
   async function refreshFoodDrops() {
     const { data, error } = await supabase
@@ -45,7 +96,7 @@ function StudentView(props) {
   }
 
   refreshFoodDrops();
-}, [props.claimedDrops]);
+}, [claimedDrops]);
 
   
   const[searchTerm, setSearchTerm] = useState(""); // State for the search term
@@ -112,11 +163,11 @@ function StudentView(props) {
       />
       
       <div className="food-list">
-          {props.claimedDrops.length > 0 && (
+          {claimedDrops.length > 0 && (
             <h3>My Pickup Passes</h3>
           )} 
 
-        {props.claimedDrops.map((drop, index) => (
+        {claimedDrops.map((drop, index) => (
           <div className="pickup-pass" key={index}>
             <h4>Pickup Pass</h4>
             <p>Food: {drop.title}</p>
@@ -139,8 +190,8 @@ function StudentView(props) {
           <FoodCard
           key ={drop.id}
           drop = {drop}
-          onClaim={props.onClaim}
-          claiming={props.claiming}
+          claiming={claiming}
+          handleClaim={handleClaim}
           />
 
         ))}
