@@ -15,6 +15,14 @@ function ProviderView(props) {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [closingTime, setClosingTime] = useState("");
+
+  const today = new Date();
+  const tomorrow = new Date();
+  tomorrow.setDate(today.getDate() + 1);
+
+  const todayDate = today.toISOString().slice(0,10);
+  const tomorrowDate = tomorrow.toISOString().slice(0,10);
 
   // Fetch food drops added by provider
   useEffect(() => {
@@ -26,19 +34,42 @@ function ProviderView(props) {
       if (error) {
         console.error("Error fetching provider food drops:", error);
       } else {
-        setDrops(data || []);
+        setDrops(data);
       }
     }
 
     fetchProviderDrops();
   }, [success]);
 
+  // Fetch closing time from providers table to use as default expiry time
+  useEffect(() => {
+    async function fetchClosingTime() {
+      const { data, error } = await supabase
+      .from("providers")
+      .select("closing_time")
+      .eq("id", props.user.id)
+      .single();
+
+      if (error) {
+        console.error("Error fetching provider info:", error);
+      } else {
+        setClosingTime(data.closing_time);
+      }
+    }
+
+    fetchClosingTime();
+  }, []);
+
 function handleValidate() {
   const newErrors = {};
 
   if (!title.trim()) newErrors.title = "Food title is required.";
   if (!quantity || quantity <= 0) newErrors.quantity = "Quantity must be greater than 0.";
-  if (!expiry) newErrors.expiry = "Pickup expiry is required.";
+  if (!expiry) {
+    newErrors.expiry = "Pickup expiry is required.";
+  } else if (new Date(expiry) <= new Date()) {
+    newErrors.expiry = "Pickup expiry cannot be in the past.";
+  }
 
   setErrors(newErrors);
   return Object.keys(newErrors).length === 0;
@@ -68,7 +99,7 @@ async function handleSubmit() {
     setSuccess(true);
     setTitle("");
     setQuantity("");
-    setExpiry("");
+    setExpiry(`${todayDate}T${closingTime.slice(0,8)}`);
     setDietaryTags([]);
     setShowForm(false); // Hide form on successful submit
   }
@@ -133,6 +164,27 @@ async function handleSubmit() {
             <label>Pickup Expiry:</label>
             {errors.expiry && <p className="error">{errors.expiry}</p>}
 
+            <div className="expiry-day-buttons">
+              <button
+                type="button"
+                className={`pill ${expiry.startsWith(todayDate) ? "pill-active" : ""}`}
+                onClick={() =>
+                  setExpiry(`${todayDate}T${closingTime.slice(0,8)}`)
+                }
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                className={`pill ${expiry.startsWith(tomorrowDate) ? "pill-active" : ""}`}
+                onClick={() =>
+                  setExpiry(`${tomorrowDate}T${closingTime.slice(0,8)}`)
+                }
+              >
+                Tomorrow
+              </button>
+            </div>
+
             <input
             type="datetime-local"
             value={expiry}
@@ -187,7 +239,7 @@ async function handleSubmit() {
 
             {errors.submit && <p className="error">{errors.submit}</p>}
 
-            <button type="button" onClick={handleSubmit} disabled={loading}>
+            <button className="submit-button" type="button" onClick={handleSubmit} disabled={loading}>
               {loading ? "Submitting..." : "Submit Food Drop"}
             </button>
 

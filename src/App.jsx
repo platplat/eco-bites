@@ -107,7 +107,10 @@ function App() {
       />
     )}
     {currentView === "provider" && (
-      <ProviderView onGoHome={() => setCurrentView("landing")} />
+      <ProviderView
+        onGoHome={() => setCurrentView("landing")}
+        user={user}
+      />
     )}
   </div>
   );

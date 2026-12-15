@@ -32,7 +32,7 @@ html, body {
   color: #0F172A;
 }
 
-.nav-button, .claim-button {
+.nav-button, .claim-button, .submit-button {
   background-color: #DCFCE7;
   border: 1px solid #E2E8F0;     
   border-radius: 17px;              
@@ -331,6 +331,11 @@ html, body {
   color: red;
   font-size: 14px;
   margin-top: 0;
+}
+
+.expiry-day-buttons {
+  display: flex;
+  gap: 0.5rem;
 }
 
 .success {
