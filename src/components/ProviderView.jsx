@@ -9,7 +9,6 @@ function ProviderView(props) {
   const [drops, setDrops] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
-  const [location, setLocation] = useState("");
   const [quantity, setQuantity] = useState("");
   const [expiry, setExpiry] = useState("");
   const [dietaryTags, setDietaryTags] = useState([]);
@@ -22,7 +21,7 @@ function ProviderView(props) {
     async function fetchProviderDrops() {
       const { data, error } = await supabase
         .from("food_drops")
-        .select("*");
+        .select("*, providers(*)");
 
       if (error) {
         console.error("Error fetching provider food drops:", error);
@@ -38,7 +37,6 @@ function handleValidate() {
   const newErrors = {};
 
   if (!title.trim()) newErrors.title = "Food title is required.";
-  if (!location.trim()) newErrors.location = "Location is required.";
   if (!quantity || quantity <= 0) newErrors.quantity = "Quantity must be greater than 0.";
   if (!expiry) newErrors.expiry = "Pickup expiry is required.";
 
@@ -56,11 +54,9 @@ async function handleSubmit() {
   const { error } = await supabase.from("food_drops").insert([
     {
       title: title,
-      location: location,
       quantity: parseInt(quantity),
       expiry: expiry,
-      dietary_tags: dietaryTags,
-      provider_name: "Provider", // Default placeholder
+      dietary_tags: dietaryTags
     },
   ]);
 
@@ -71,7 +67,6 @@ async function handleSubmit() {
   } else {
     setSuccess(true);
     setTitle("");
-    setLocation("");
     setQuantity("");
     setExpiry("");
     setDietaryTags([]);
@@ -124,17 +119,6 @@ async function handleSubmit() {
             placeholder="Enter food name"
             />
 
-            <label>Location:</label>
-
-            {errors.location && <p className="error">{errors.location}</p>}
-
-            <input
-            type="text"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            placeholder="Enter pickup location"
-
-            />
             <label>Quantity:</label>
             {errors.quantity && <p className="error">{errors.quantity}</p>}
 

@@ -15,8 +15,8 @@ function StudentView(props) {
     
     async function fetchFoodDrops() {
       const { data, error } = await supabase
-      .from('food_drops')   // FROM food_drops
-      .select('*');         // SELECT all
+      .from("food_drops")   // FROM food_drops joined with providers
+      .select("*, providers(*)");         // SELECT all
       
       if (error) {
         console.error("Error fetching food drops:", error);
@@ -35,7 +35,7 @@ function StudentView(props) {
   async function refreshFoodDrops() {
     const { data, error } = await supabase
       .from("food_drops")
-      .select("*");
+      .select("*, providers(*)");
 
     if (error) {
       console.error("Refresh error:", error);
@@ -63,8 +63,8 @@ function StudentView(props) {
     const matchesSearch = ( //search check 
         query === "" || // nothing typed so every food drop is shown
         drop.title.toLowerCase().includes(query) || //title contains typed the text
-        drop.provider_name.toLowerCase().includes(query) || //provider name contains the typed text
-        drop.location.toLowerCase().includes(query) || //location contains the typed text
+        drop.providers?.provider_name.toLowerCase().includes(query) || //provider name contains the typed text
+        drop.providers?.location.toLowerCase().includes(query) || //location contains the typed text
         drop.dietary_tags.some((tag) => tag.toLowerCase().includes(query)) //any dietary tag contains the typed text
       ); 
 
@@ -120,7 +120,7 @@ function StudentView(props) {
           <div className="pickup-pass" key={index}>
             <h4>Pickup Pass</h4>
             <p>Food: {drop.title}</p>
-            <p>Location: {drop.location}</p>
+            <p>Location: {drop.providers?.location}</p>
             
             <p>
               Expires at: {drop.expiry
