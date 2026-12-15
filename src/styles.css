@@ -408,6 +408,7 @@ html, body {
   flex-direction: column;
   gap: 0.4rem;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
 }
 
 .claim-card-expired {
@@ -418,7 +419,8 @@ html, body {
 .claim-card-header {
   display: flex;
   justify-content: space-between;
-  align-items: center; }
+  align-items: center;
+}
   
 .claim-title {
   margin: 0;
@@ -444,7 +446,7 @@ html, body {
   color: #b91c1c;
 }
 
-.claim-location, .claim-countdown {
+.claim-location, .claim-countdown, .claim-provider {
   margin: 0;
   color: #475569;
   font-size: 0.9rem;
