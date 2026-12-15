@@ -18,7 +18,7 @@ function FoodCard(props) {
       </div>
       <button
         className="claim-button"
-        onClick={() => props.onClaim(drop.id)}
+        onClick={() => props.handleClaim(drop.id)}
         disabled={drop.quantity <= 0 || props.claiming}
       >
       Claim
