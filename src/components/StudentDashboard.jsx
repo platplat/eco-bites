@@ -23,7 +23,7 @@ function StudentDashboard(props) {
     const [errorMessage, setErrorMessage] = useState("");
     const [selectedFilter, setSelectedFilter] = useState("All");
 
-    // Get claimed passes from Supabase backend
+    // Get claims from Supabase
     useEffect(() => { 
 
         async function fetchUserClaims() {
@@ -32,13 +32,13 @@ function StudentDashboard(props) {
 
         const { data, error } = await supabase
         .from('claims')   // FROM claims
-        .select('*, food_drops(*, providers(*))');  // SELECT all joined with food_drops
+        .select('*, food_drops(*, providers(*))');  // SELECT all joined with food_drops joined with providers
         
         if (error) {
             console.error("Error fetching user claims:", error);
             setErrorMessage("Could not load your pickup passes. Please try again.");
         } else {
-            setClaims(data);     // If no error, set userData to the data retrieved
+            setClaims(data);     // If no error, set claims to the data retrieved
         }
       setLoading(false);
         }
