@@ -9,6 +9,7 @@ import FoodCard from "./FoodCard";
 function ProviderView(props) {
   // Food drops and form toggle state
   const [drops, setDrops] = useState([]);
+  const [claims, setClaims] = useState([]);
   const [showForm, setShowForm] = useState(false);
 
   // Controlled form inputs for a new food drop
@@ -66,6 +67,24 @@ function ProviderView(props) {
 
     fetchClosingTime();
   }, []);
+  useEffect(() => {
+    async function fetchClaims() {
+    const { data, error } = await supabase
+      .from("claims")
+      .select("id, student_id, created_at, drop_id, food_drops!inner(title, expiry, provider_id)")
+      .eq("food_drops.provider_id", props.user.id);
+
+      if (error) {
+        console.error("Error fetching claims:", error);
+      } else {
+        console.log("Provider claims:", data);
+        setClaims(data);
+      }
+
+  }
+
+  fetchClaims();
+}, []);
 
   // Validate form inputs and populate field-level error messages.
   function handleValidate() {
@@ -270,12 +289,38 @@ function ProviderView(props) {
         )}
 
         {/* List of food drops belonging to this provider */}
-        <h3>Your Food Drops</h3>
-        <div className="food-list">
-          {drops.length === 0 ? (
-            <p style={{ textAlign: "center", color: "#64748b" }}>
-              No food drops added yet.
-            </p>
+        {/* Student claims section */}
+        <h3>Student Claims</h3>
+        
+        {claims.map((claim) => (
+        <div className="pickup-pass" key={claim.id}>
+
+        <p>Student ID: {claim.student_id}</p>
+  
+        <p>
+          Claimed at: {new Date(claim.created_at).toLocaleString("en-IE", {
+          timeZone: "Europe/Dublin",
+          })}
+        </p>
+        
+        <p>
+          Status: {
+          claim.food_drops?.expiry && new Date(claim.food_drops.expiry) > new Date()
+          ? "Active"
+          : "Expired"}
+          </p>
+
+        <p>Food: {claim.food_drops?.title || "Unknown food"}</p>
+        </div>
+      ))}
+      
+      {/* List of food drops belonging to this provider */}
+       <h3>Your Food Drops</h3>
+      <div className="food-list">
+      {drops.length === 0 ? (
+      <p style={{ textAlign: "center", color: "#64748b" }}>
+      No food drops added yet.
+      </p>
           ) : (
             drops.map((drop) => (
               <FoodCard key={drop.id} drop={drop} />
