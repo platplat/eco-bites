@@ -42,13 +42,15 @@ function PickupPass(props) {
           </p>
 
           {/* QR code encoding the unique claim ID for provider verification */}
-          <div className="qr-container">
-            <QRCodeSVG
-              value={props.claim.id} // Encodes unique claim id
-              size={200}
-              // fgColor="#15803D"
-            />
-          </div>
+          {isActive && (
+            <div className="qr-container">
+              <QRCodeSVG
+                value={props.claim.id} // Encodes unique claim id
+                size={200}
+                // fgColor="#15803D"
+              />
+            </div>
+          )}
 
           {/* Live countdown while active, or expired notice */}
           <p className="claim-countdown">
@@ -61,11 +63,14 @@ function PickupPass(props) {
             )}
           </p>
 
-          <p className="pass-instructions">
-            Present this QR code to the provider at pickup.
-          </p>
+          {/* Don't show instruction if pass is expired */}
+          {isActive && (
+            <p className="pass-instructions">
+              Present this QR code to the provider at pickup.
+            </p>
+          )}
 
-          <button className="nav-button" onClick={() => props.onBack()}>
+          <button className="nav-button" onClick={() => props.closePass()}>
             Close Pass
           </button>
         </div>
