@@ -7,7 +7,6 @@ import StudentView from "./components/StudentView.jsx";
 import StudentDashboard from "./components/StudentDashboard.jsx";
 import ProviderView from "./components/ProviderView.jsx";
 import LoginScreen from "./components/LoginScreen.jsx";
-import PickupPass from "./components/PickupPass.jsx";
 
 function App() {
   // Top-level states managed by App.jsx
@@ -18,9 +17,6 @@ function App() {
 
   // The logged-in account object passed down to student and provider views.
   const [user, setUser] = useState(null);
-
-  // Claim object selected from the student dashboard to display in PickupPass.
-  const [selectedClaim, setSelectedClaim] = useState(null);
 
   // Called when the login form succeeds.
   function handleLogin(loggedInUser) {
@@ -76,10 +72,6 @@ function App() {
       {currentView === "studentDashboard" && (
         <StudentDashboard
           onBack={() => setCurrentView("student")}
-          viewPickupPass={(claim) => {
-            setSelectedClaim(claim);
-            setCurrentView("pickupPass");
-          }}
         />
       )}
 
@@ -88,14 +80,6 @@ function App() {
         <ProviderView
           user={user}
           onLogout={() => logout()}
-        />
-      )}
-
-      {/* QR code pickup pass view for a selected claim */}
-      {currentView === "pickupPass" && (
-        <PickupPass
-          claim={selectedClaim}
-          onBack={() => setCurrentView("studentDashboard")}
         />
       )}
     </div>

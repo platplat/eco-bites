@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import "../styles.css";
 import ecobites_logo from "../assets/ecobites_full_logo.png";
 import spice_coders_logo from "../assets/spicecoders_icon.png";
+import PickupPass from "./PickupPass";
 import { supabase } from "../supabaseClient";
 
 // Filter options for the student's claimed pickup passes
@@ -25,6 +26,9 @@ function StudentDashboard(props) {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("All");
+
+  // Claim object selected from the student dashboard to display in PickupPass.
+  const [selectedClaim, setSelectedClaim] = useState(null);
 
   // Get claims from Supabase
   useEffect(() => {
@@ -101,19 +105,31 @@ function StudentDashboard(props) {
 
         <h3>Pick up passes</h3>
 
+        {/* QR code pickup pass view for a selected claim */}
+        {selectedClaim && (
+          <div>
+              <PickupPass
+              claim={selectedClaim}
+              closePass={() => setSelectedClaim()}
+              />
+          </div>
+        )}
+
         {/* Pass status filter pills */}
-        <div className="category-pills">
-          {PASS_FILTERS.map((filter) => (
-            <button
-              key={filter}
-              type="button"
-              className={filter === selectedFilter ? "pill pill-active" : "pill"}
-              onClick={() => setSelectedFilter(filter)}
-            >
-              {filter}
-            </button>
-          ))}
-        </div>
+        {!selectedClaim && (
+          <div className="category-pills">
+            {PASS_FILTERS.map((filter) => (
+              <button
+                key={filter}
+                type="button"
+                className={filter === selectedFilter ? "pill pill-active" : "pill"}
+                onClick={() => setSelectedFilter(filter)}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Loading, error, and empty state messages */}
         {loading && (
@@ -135,7 +151,7 @@ function StudentDashboard(props) {
         )}
 
         {/* Clickable claim cards opening the QR pickup pass */}
-        {!loading && !errorMessage && filteredClaims.length > 0 && (
+        {!loading && !errorMessage && !selectedClaim && filteredClaims.length > 0 && (
           <div className="claims-list">
             {filteredClaims.sort().map((claim) => {
               const active = isClaimActive(claim);
@@ -144,7 +160,7 @@ function StudentDashboard(props) {
                 <div
                   key={claim.id}
                   className={active ? "claim-card" : "claim-card claim-card-expired"}
-                  onClick={() => props.viewPickupPass(claim)}
+                  onClick={() => setSelectedClaim(claim)}
                 >
                   <div className="claim-card-header">
                     <h4 className="claim-title">{claim.food_drops?.title}</h4>
