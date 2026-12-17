@@ -28,13 +28,16 @@ function FoodCard(props) {
       </div>
 
       {/* Disabled when out of stock or while a claim request is in progress */}
-      <button
+      {props.handleClaim && (
+        <button
         className="claim-button"
         onClick={() => props.handleClaim(drop.id)}
         disabled={drop.quantity <= 0 || props.claiming}
-      >
-        Claim
-      </button>
+        >
+          Claim
+        </button>
+      )}
+      
     </div>
   );
 }
