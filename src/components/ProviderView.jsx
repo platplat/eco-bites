@@ -293,9 +293,21 @@ function ProviderView(props) {
         <h3>Student Claims</h3>
         
         {claims.map((claim) => (
-        <div className="pickup-pass" key={claim.id}>
-
-        <p>Student ID: {claim.student_id}</p>
+          <div
+          className="food-card"
+          key={claim.id}
+          style={{
+            maxWidth: "600px",
+            margin: "1rem auto"
+          }}
+>
+        
+        <h1 className="food-title">
+        {claim.food_drops?.title || "Unknown food"}
+          </h1>
+        <p>
+          Student ID: {claim.student_id}
+        </p>
   
         <p>
           Claimed at: {new Date(claim.created_at).toLocaleString("en-IE", {
@@ -310,7 +322,6 @@ function ProviderView(props) {
           : "Expired"}
           </p>
 
-        <p>Food: {claim.food_drops?.title || "Unknown food"}</p>
         </div>
       ))}
       
