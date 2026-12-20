@@ -1,4 +1,5 @@
 import React from "react";
+import Countdown from "./Countdown";
 
 // Displays a single food drop listing with provider info, dietary tags, and a claim button.
 function FoodCard(props) {
@@ -26,6 +27,10 @@ function FoodCard(props) {
           </span>
         ))}
       </div>
+
+      <p className="claim-countdown">
+        ⌛ Expires in: <Countdown target={new Date(drop.expiry)} />
+      </p>
 
       {/* Disabled when out of stock or while a claim request is in progress */}
       {props.handleClaim && (
