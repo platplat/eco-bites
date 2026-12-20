@@ -323,7 +323,7 @@ async function markAsCollected(claimId) {
             <p className="food-quantity">
               {claim.food_drops?.expiry && new Date(claim.food_drops.expiry) > new Date()
               ? "Active"
-              : "Expired"}
+              : "❌Expired"}
             </p>
           </div>
 

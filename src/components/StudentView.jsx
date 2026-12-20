@@ -74,6 +74,7 @@ function StudentView(props) {
         .from("food_drops") // FROM food_drops joined with providers
         .select("*, providers(*)") // SELECT all
         .gt("expiry", new Date().toISOString())
+        .gt("quantity", 0)
         .order("expiry", { ascending: true });
 
       if (error) {
@@ -95,6 +96,7 @@ function StudentView(props) {
         .from("food_drops")
         .select("*, providers(*)")
         .gt("expiry", new Date().toISOString())
+        .gt("quantity", 0)
         .order("expiry", { ascending: true });
 
       if (error) {
