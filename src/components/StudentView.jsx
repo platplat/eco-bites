@@ -73,7 +73,8 @@ function StudentView(props) {
       const { data, error } = await supabase
         .from("food_drops") // FROM food_drops joined with providers
         .select("*, providers(*)") // SELECT all
-        .order("expiry", { ascending: false });
+        .gt("expiry", new Date().toISOString())
+        .order("expiry", { ascending: true });
 
       if (error) {
         console.error("Error fetching food drops:", error);
@@ -93,7 +94,8 @@ function StudentView(props) {
       const { data, error } = await supabase
         .from("food_drops")
         .select("*, providers(*)")
-        .order("expiry", { ascending: false });
+        .gt("expiry", new Date().toISOString())
+        .order("expiry", { ascending: true });
 
       if (error) {
         console.error("Refresh error:", error);
