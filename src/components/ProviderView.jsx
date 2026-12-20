@@ -172,7 +172,7 @@ async function markAsCollected(claimId) {
 
       <main className="main-content">
         {/* Toggle button to show or cancel the create-drop form */}
-        <div style={{ margin: "1rem 0" }}>
+        <div className="add-drop-toggle">
           <button
             className="nav-button"
             onClick={() => {
@@ -187,7 +187,7 @@ async function markAsCollected(claimId) {
 
         {/* New food drop creation form */}
         {showForm && (
-          <div className="provider-form" style={{ marginBottom: "2rem" }}>
+          <div className="provider-form">
             <h3>Create New Food Drop</h3>
 
             {/* Food title input */}
@@ -305,7 +305,7 @@ async function markAsCollected(claimId) {
 
         {/* Confirmation message after a successful submission */}
         {success && (
-          <p className="success" style={{ textAlign: "center" }}>
+          <p className="success">
             Food drop submitted successfully!
           </p>
         )}
@@ -316,12 +316,8 @@ async function markAsCollected(claimId) {
         
         {claims.map((claim) => (
           <div
-          className="food-card"
+          className="food-card provider-claim-card"
           key={claim.id}
-          style={{
-            maxWidth: "600px",
-            margin: "1rem auto"
-          }}
 >
         
         <h1 className="food-title">
@@ -358,7 +354,7 @@ async function markAsCollected(claimId) {
        <h3>Your Food Drops</h3>
       <div className="food-list">
       {drops.length === 0 ? (
-      <p style={{ textAlign: "center", color: "#64748b" }}>
+      <p className="empty-drops-message">
       No food drops added yet.
       </p>
           ) : (
