@@ -71,7 +71,7 @@ function ProviderView(props) {
     async function fetchClaims() {
     const { data, error } = await supabase
       .from("claims")
-      .select("id, student_id, created_at, drop_id, food_drops!inner(title, expiry, provider_id)")
+      .select("id, student_id, created_at, drop_id, collected, food_drops!inner(title, expiry, provider_id)")
       .eq("food_drops.provider_id", props.user.id);
 
       if (error) {
@@ -132,6 +132,28 @@ function ProviderView(props) {
       setShowForm(false); // Hide form on successful submit
     }
   }
+// Mak a claim as collected
+async function markAsCollected(claimId) {
+
+  const { data, error } = await supabase
+  .from("claims")
+  .update({ collected: true })
+  .eq("id", claimId)
+  .select("id, collected");
+  console.log("Update result:", { data, error });
+
+  if (error) {
+    alert(error.message);
+  } else if (data && data.length > 0) {
+    setClaims((prev) =>
+      prev.map((claim) =>
+        claim.id === claimId
+          ? { ...claim, collected: true }
+          : claim
+      )
+    );
+  }
+}
 
   return (
     <div className="app-container">
@@ -305,6 +327,13 @@ function ProviderView(props) {
         <h1 className="food-title">
         {claim.food_drops?.title || "Unknown food"}
           </h1>
+          
+          {claim.collected ? (
+          <p>✅ Collected</p>
+        ) : (
+           <button type="button" onClick={() => markAsCollected(claim.id)}>
+            Mark as Collected </button>
+          )}
         <p>
           Student ID: {claim.student_id}
         </p>
