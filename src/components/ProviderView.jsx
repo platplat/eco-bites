@@ -71,7 +71,7 @@ function ProviderView(props) {
     async function fetchClaims() {
     const { data, error } = await supabase
       .from("claims")
-      .select("id, student_id, created_at, drop_id, collected, food_drops!inner(title, expiry, provider_id)")
+      .select("*, food_drops(*), students(*)")
       .eq("food_drops.provider_id", props.user.id);
 
       if (error) {
@@ -80,9 +80,7 @@ function ProviderView(props) {
         console.log("Provider claims:", data);
         setClaims(data);
       }
-
   }
-
   fetchClaims();
 }, []);
 
@@ -329,8 +327,12 @@ async function markAsCollected(claimId) {
             </p>
           </div>
 
-          <p>
-            Student ID: {claim.student_id}
+          <p className="food-location">
+            <b>Name:</b> {claim.students?.first_name} {claim.students?.last_name}
+          </p>
+
+          <p className="food-location">
+            <b>Student ID:</b> {claim.students?.student_number}
           </p>
     
           <p className="tag">
