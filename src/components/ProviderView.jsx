@@ -71,7 +71,7 @@ function ProviderView(props) {
     async function fetchClaims() {
     const { data, error } = await supabase
       .from("claims")
-      .select("id, student_id, created_at, drop_id, collected, food_drops!inner(title, expiry, provider_id)")
+      .select("*, food_drops(*), students(*)")
       .eq("food_drops.provider_id", props.user.id);
 
       if (error) {
@@ -80,9 +80,7 @@ function ProviderView(props) {
         console.log("Provider claims:", data);
         setClaims(data);
       }
-
   }
-
   fetchClaims();
 }, []);
 
@@ -172,7 +170,7 @@ async function markAsCollected(claimId) {
 
       <main className="main-content">
         {/* Toggle button to show or cancel the create-drop form */}
-        <div style={{ margin: "1rem 0" }}>
+        <div className="add-drop-toggle">
           <button
             className="nav-button"
             onClick={() => {
@@ -187,7 +185,7 @@ async function markAsCollected(claimId) {
 
         {/* New food drop creation form */}
         {showForm && (
-          <div className="provider-form" style={{ marginBottom: "2rem" }}>
+          <div className="provider-form">
             <h3>Create New Food Drop</h3>
 
             {/* Food title input */}
@@ -305,7 +303,7 @@ async function markAsCollected(claimId) {
 
         {/* Confirmation message after a successful submission */}
         {success && (
-          <p className="success" style={{ textAlign: "center" }}>
+          <p className="success">
             Food drop submitted successfully!
           </p>
         )}
@@ -313,52 +311,52 @@ async function markAsCollected(claimId) {
         {/* List of food drops belonging to this provider */}
         {/* Student claims section */}
         <h3>Student Claims</h3>
-        
-        {claims.map((claim) => (
-          <div
-          className="food-card"
-          key={claim.id}
-          style={{
-            maxWidth: "600px",
-            margin: "1rem auto"
-          }}
->
-        
-        <h1 className="food-title">
-        {claim.food_drops?.title || "Unknown food"}
-          </h1>
+        <div className="food-list">
+          {claims.map((claim) => (
+            <div className="food-card" key={claim.id}>
           
-          {claim.collected ? (
-          <p>✅ Collected</p>
-        ) : (
-           <button type="button" onClick={() => markAsCollected(claim.id)}>
-            Mark as Collected </button>
-          )}
-        <p>
-          Student ID: {claim.student_id}
-        </p>
-  
-        <p>
-          Claimed at: {new Date(claim.created_at).toLocaleString("en-IE", {
-          timeZone: "Europe/Dublin",
-          })}
-        </p>
-        
-        <p>
-          Status: {
-          claim.food_drops?.expiry && new Date(claim.food_drops.expiry) > new Date()
-          ? "Active"
-          : "Expired"}
+          <div className="food-card-header">
+            <h1 className="food-title">
+            {claim.food_drops?.title || "Unknown food"}
+            </h1>
+
+            <p className="food-quantity">
+              {claim.food_drops?.expiry && new Date(claim.food_drops.expiry) > new Date()
+              ? "Active"
+              : "Expired"}
+            </p>
+          </div>
+
+          <p className="food-location">
+            <b>Name:</b> {claim.students?.first_name} {claim.students?.last_name}
           </p>
 
-        </div>
-      ))}
+          <p className="food-location">
+            <b>Student ID:</b> {claim.students?.student_number}
+          </p>
+    
+          <p className="tag">
+            Claimed at: {new Date(claim.created_at).toLocaleString("en-IE", {
+            timeZone: "Europe/Dublin",
+            })}
+          </p>
+
+          {claim.collected ? (
+          <p>✅ Collected</p>
+          ) : (
+          <button className="claim-button" type="button" onClick={() => markAsCollected(claim.id)}>
+            Mark as Collected </button>
+          )}
+
+          </div>
+        ))}
+      </div>
       
       {/* List of food drops belonging to this provider */}
        <h3>Your Food Drops</h3>
       <div className="food-list">
       {drops.length === 0 ? (
-      <p style={{ textAlign: "center", color: "#64748b" }}>
+      <p className="empty-drops-message">
       No food drops added yet.
       </p>
           ) : (

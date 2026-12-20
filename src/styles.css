@@ -308,12 +308,16 @@ html, body {
 }
 
 /* ProviderView styles */
+.add-drop-toggle {
+  margin: 1rem 0;
+}
+
 .provider-form {
   display: flex;
   flex-direction: column;
   gap: 12px;
   max-width: 400px;
-  margin: 20px auto;
+  margin: 20px auto 2rem auto;
   padding: 24px;
 }
 
@@ -343,6 +347,13 @@ html, body {
   font-size: 14px;
   margin-top: 0;
   font-weight: bold;
+  text-align: center;
+}
+
+
+.empty-drops-message {
+  text-align: center;
+  color: #64748b;
 }
 
 /* StudentDashboard styles */
