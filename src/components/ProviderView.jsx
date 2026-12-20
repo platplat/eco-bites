@@ -313,42 +313,42 @@ async function markAsCollected(claimId) {
         {/* List of food drops belonging to this provider */}
         {/* Student claims section */}
         <h3>Student Claims</h3>
-        
-        {claims.map((claim) => (
-          <div
-          className="food-card provider-claim-card"
-          key={claim.id}
->
-        
-        <h1 className="food-title">
-        {claim.food_drops?.title || "Unknown food"}
-          </h1>
+        <div className="food-list">
+          {claims.map((claim) => (
+            <div className="food-card" key={claim.id}>
           
-          {claim.collected ? (
-          <p>✅ Collected</p>
-        ) : (
-           <button type="button" onClick={() => markAsCollected(claim.id)}>
-            Mark as Collected </button>
-          )}
-        <p>
-          Student ID: {claim.student_id}
-        </p>
-  
-        <p>
-          Claimed at: {new Date(claim.created_at).toLocaleString("en-IE", {
-          timeZone: "Europe/Dublin",
-          })}
-        </p>
-        
-        <p>
-          Status: {
-          claim.food_drops?.expiry && new Date(claim.food_drops.expiry) > new Date()
-          ? "Active"
-          : "Expired"}
+          <div className="food-card-header">
+            <h1 className="food-title">
+            {claim.food_drops?.title || "Unknown food"}
+            </h1>
+
+            <p className="food-quantity">
+              {claim.food_drops?.expiry && new Date(claim.food_drops.expiry) > new Date()
+              ? "Active"
+              : "Expired"}
+            </p>
+          </div>
+
+          <p>
+            Student ID: {claim.student_id}
+          </p>
+    
+          <p className="tag">
+            Claimed at: {new Date(claim.created_at).toLocaleString("en-IE", {
+            timeZone: "Europe/Dublin",
+            })}
           </p>
 
-        </div>
-      ))}
+          {claim.collected ? (
+          <p>✅ Collected</p>
+          ) : (
+          <button className="claim-button" type="button" onClick={() => markAsCollected(claim.id)}>
+            Mark as Collected </button>
+          )}
+
+          </div>
+        ))}
+      </div>
       
       {/* List of food drops belonging to this provider */}
        <h3>Your Food Drops</h3>
