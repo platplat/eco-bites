@@ -536,6 +536,19 @@ html, body {
   color: #64748b;
 }
 
+.add-image {
+  padding-top: 5%;
+}
+
+.food-photo-input {
+  background: #f1f5f9;
+  padding: 10px 16px;
+  border-radius: 15px;
+  font-weight: 200;
+  cursor: pointer;
+  text-align: center;
+}
+
 
 /* StudentDashboard styles */
 .impact-summary {
