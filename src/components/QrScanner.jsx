@@ -1,3 +1,13 @@
+/**
+ * QrScanner.jsx - QR Code Scanning Component
+ * 
+ * Built using the open-source html5-qrcode library.
+ * Library: html5-qrcode (https://www.npmjs.com/package/html5-qrcode)
+ * Repository: https://github.com/scanapp-org/html5-qrcode
+ * Author: Minhaz Bhayani (ScanApp)
+ * License: Apache-2.0
+ * */
+
 import { useEffect, useState, useRef } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 
