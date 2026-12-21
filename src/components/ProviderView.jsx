@@ -162,6 +162,7 @@ function ProviderView(props) {
       setExpiry(`${todayDate}T${closingTime.slice(0, 8)}`);
       setDietaryTags([]);
       setImageFile(null); // Reset image state
+      if (typeof setPreviewUrl === "function") setPreviewUrl(null); // reset preview
       setShowForm(false); // Hide form on successful submit
     }
   }
