@@ -355,15 +355,24 @@ async function markAsCollected(claimId) {
               Halal
             </label>
 
-            <div>
-              <label htmlFor="food-photo-input">📸 Add Photo (optional)</label>
+            <div className="add-image">
               <input
                 id="food-photo-input"
                 type="file"
                 accept="image/*"
                 capture="environment"
                 onChange={handleImageChange}
+                style={{ display: "none"}}
               />
+
+              {!previewUrl && (
+                <label
+                  className="food-photo-input"
+                  htmlFor="food-photo-input"
+                  >
+                    📸 Add image (optional)
+                  </label>
+              )}
 
               {previewUrl && (
                 <div className="image-preivew-wrapper" style={{marginTop: "10px"}}>
