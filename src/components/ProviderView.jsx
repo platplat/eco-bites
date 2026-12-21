@@ -4,6 +4,7 @@ import ecobites_logo from "../assets/ecobites_full_logo.png";
 import spice_coders_logo from "../assets/spicecoders_icon.png";
 import { supabase } from "../supabaseClient";
 import FoodCard from "./FoodCard";
+import QrScanner from "./QrScanner";
 
 // Portal for campus food providers to create new food drops and view their listings.
 function ProviderView(props) {
@@ -31,6 +32,31 @@ function ProviderView(props) {
 
   const todayDate = today.toISOString().slice(0, 10);
   const tomorrowDate = tomorrow.toISOString().slice(0, 10);
+
+
+  // QR Scanner
+  const [isScanning, setIsScanning] = useState(false);
+  const [scanMessage, setScanMessage] = useState("");
+
+  const handleScanSuccess = async (scannedClaimId) => {
+    // 1. Close scanner upon successful scan
+    setIsScanning(false);
+    // 2. Update claim status in Supabase
+    const { data, error } = await supabase
+        .from("claims")
+        .update({ collected: true })
+        .eq("id", scannedClaimId)
+        .eq("collected", false) // Ensure pass hasn't been redeemed already
+        .select("*, food_drops(title)")
+        .maybeSingle();
+        
+        if (error || !data) {
+          setScanMessage("❌ Invalid or already redeemed pickup pass.");
+        } else {
+          setScanMessage(`✅ Successfully verified collection for: ${data.food_drops?.title}`);
+        }
+      };
+
 
   // Fetch food drops added by provider (re-runs after a successful submission)
   useEffect(() => {
@@ -337,6 +363,32 @@ async function markAsCollected(claimId) {
             Food drop submitted successfully!
           </p>
         )}
+
+
+        {/* QR Code Scanner Implementation */}
+        <div>
+          <button
+            type="button"
+            className="submit-button"
+            onClick={() => {
+              setScanMessage("");
+              setIsScanning(!isScanning);
+            }}
+          >
+            {isScanning ? "Close Scanner" : "📷 Scan QR Code"}
+          </button>
+
+          {/* Verification Result Notification */}
+          {scanMessage && <p>{scanMessage}</p>}
+          
+          {/* Render scanner container when active */}
+          {isScanning && (
+            <div>
+              <QrScanner onScanSuccess={handleScanSuccess}/>
+            </div>
+          )}
+        </div>
+
 
         {/* List of food drops belonging to this provider */}
         {/* Student claims section */}
