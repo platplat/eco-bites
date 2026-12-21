@@ -67,6 +67,7 @@ ecobites/
 │   ├── assets/
 │   │   ├── ecobites_full_logo.png
 │   │   ├── ecobites_icon.png
+|   |   ├── food_pattern.png
 │   │   ├── green_search_icon.png
 │   │   └── spicecoders_icon.png
 │   ├── components/

@@ -179,7 +179,7 @@ async function markAsCollected(claimId) {
               setErrors({});
             }}
           >
-            {showForm ? "Cancel" : "+ Add Food Drop"}
+            {showForm ? "Cancel" : "+ 🥗 Add Food Drop"}
           </button>
         </div>
 
@@ -287,6 +287,36 @@ async function markAsCollected(claimId) {
               />
               Gluten-free
             </label>
+{/* Added dietary tags for, Dairy-Free, and Halal just copied your above ones :) */}
+            <label>
+            <input
+              type="checkbox"
+              checked={dietaryTags.includes("Dairy-Free")}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  setDietaryTags([...dietaryTags, "Dairy-Free"]);
+                } else {
+                  setDietaryTags(dietaryTags.filter((tag) => tag !== "Dairy-Free"));
+                }
+              }}
+            />
+            Dairy-Free
+          </label>
+
+          <label>
+            <input
+              type="checkbox"
+              checked={dietaryTags.includes("Halal")}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  setDietaryTags([...dietaryTags, "Halal"]);
+                } else {
+                  setDietaryTags(dietaryTags.filter((tag) => tag !== "Halal"));
+                }
+              }}
+            />
+            Halal
+          </label>
 
             {errors.submit && <p className="error">{errors.submit}</p>}
 
