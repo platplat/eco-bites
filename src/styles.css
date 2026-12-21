@@ -55,7 +55,10 @@ html, body {
   box-shadow: 0 1px 3px rgba(10, 14, 11, 0.1);
   transition: background-color 0.15s, transform 0.15s, box-shadow 0.15s;
 }
-
+/* Space between neighbouring nav buttons - "My Claims" and "Logout" */
+.nav-menu .nav-button + .nav-button {
+  margin-left: 0.70rem;   /* gap between the two buttons; raise to 1rem for more */
+}
 .claim-button {
   width: 100%;
 }
