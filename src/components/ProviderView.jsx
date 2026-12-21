@@ -32,6 +32,19 @@ function ProviderView(props) {
   const todayDate = today.toISOString().slice(0, 10);
   const tomorrowDate = tomorrow.toISOString().slice(0, 10);
 
+  // States for upload image
+  const [imageFile, setImageFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setImageFile(file);
+      // Generate a temporary local URL to show a quick image preview
+      setPreviewUrl(URL.createObjectURL(file));
+    }
+  };
+
   // Fetch food drops added by provider (re-runs after a successful submission)
   useEffect(() => {
     async function fetchProviderDrops() {
@@ -108,12 +121,33 @@ function ProviderView(props) {
     setErrors({});
     setSuccess(false);
 
+    let uploadedImagePath = null;
+
+    if (imageFile) {
+      const fileExt = imageFile.name.split(".").pop();
+      // Generate a unique filename using timestamp + random string to avoid collisions
+      const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
+
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from("food-photos")
+        .upload(fileName, imageFile);
+      
+      if (uploadError) {
+        setLoading(false);
+        setErrors({ submit: "Failed to upload image: " + uploadError.message });
+        return;
+      }
+
+      uploadedImagePath = uploadData.path;
+    }
+
     const { error } = await supabase.from("food_drops").insert([
       {
         title: title,
         quantity: parseInt(quantity),
         expiry: expiry,
         dietary_tags: dietaryTags,
+        image_path: uploadedImagePath,
       },
     ]);
 
@@ -127,6 +161,7 @@ function ProviderView(props) {
       setQuantity("");
       setExpiry(`${todayDate}T${closingTime.slice(0, 8)}`);
       setDietaryTags([]);
+      setImageFile(null); // Reset image state
       setShowForm(false); // Hide form on successful submit
     }
   }
@@ -287,36 +322,58 @@ async function markAsCollected(claimId) {
               />
               Gluten-free
             </label>
-{/* Added dietary tags for, Dairy-Free, and Halal just copied your above ones :) */}
-            <label>
-            <input
-              type="checkbox"
-              checked={dietaryTags.includes("Dairy-Free")}
-              onChange={(e) => {
-                if (e.target.checked) {
-                  setDietaryTags([...dietaryTags, "Dairy-Free"]);
-                } else {
-                  setDietaryTags(dietaryTags.filter((tag) => tag !== "Dairy-Free"));
-                }
-              }}
-            />
-            Dairy-Free
-          </label>
 
-          <label>
-            <input
-              type="checkbox"
-              checked={dietaryTags.includes("Halal")}
-              onChange={(e) => {
-                if (e.target.checked) {
-                  setDietaryTags([...dietaryTags, "Halal"]);
-                } else {
-                  setDietaryTags(dietaryTags.filter((tag) => tag !== "Halal"));
-                }
-              }}
-            />
-            Halal
-          </label>
+            {/* Added dietary tags for, Dairy-Free, and Halal just copied your above ones :) */}
+            <label>
+              <input
+                type="checkbox"
+                checked={dietaryTags.includes("Dairy-Free")}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setDietaryTags([...dietaryTags, "Dairy-Free"]);
+                  } else {
+                    setDietaryTags(dietaryTags.filter((tag) => tag !== "Dairy-Free"));
+                  }
+                }}
+              />
+              Dairy-Free
+            </label>
+
+            <label>
+              <input
+                type="checkbox"
+                checked={dietaryTags.includes("Halal")}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setDietaryTags([...dietaryTags, "Halal"]);
+                  } else {
+                    setDietaryTags(dietaryTags.filter((tag) => tag !== "Halal"));
+                  }
+                }}
+              />
+              Halal
+            </label>
+
+            <div>
+              <label htmlFor="food-photo-input">📸 Add Photo (optional)</label>
+              <input
+                id="food-photo-input"
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handleImageChange}
+              />
+
+              {previewUrl && (
+                <div className="image-preivew-wrapper" style={{marginTop: "10px"}}>
+                  <img
+                    src={previewUrl}
+                    alt="Food drop preview"
+                    style={{width: "100px", height: "100px", objectFit: "cover", borderRadius: "8px" }}
+                  />
+                </div>
+              )}
+            </div>
 
             {errors.submit && <p className="error">{errors.submit}</p>}
 
