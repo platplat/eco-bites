@@ -179,7 +179,7 @@ async function markAsCollected(claimId) {
               setErrors({});
             }}
           >
-            {showForm ? "Cancel" : "+ 🍱 Add Food Drop"}
+            {showForm ? "Cancel" : "+ 🥗 Add Food Drop"}
           </button>
         </div>
 
