@@ -60,14 +60,19 @@ function StudentDashboard(props) {
   }, []);
 
   // Calculate student impact metrics from claimed drops (2.5 kg CO2 estimated per meal)
-  const activeClaims = claims.filter((claim) => isClaimActive(claim));
+  const activeClaims = claims.filter(
+  (claim) => !claim.collected && isClaimActive(claim)
+);
   const mealsSaved = claims.length;
   const co2Saved = (mealsSaved * 2.5).toFixed(1);
 
   // Filter passes according to the selected pill ("All", "Active", or "Expired")
   const filteredClaims = claims.filter((claim) => {
-    if (selectedFilter === "Active") return isClaimActive(claim);
-    if (selectedFilter === "Expired") return !isClaimActive(claim);
+  if (selectedFilter === "Active")
+  return !claim.collected && isClaimActive(claim);
+
+  if (selectedFilter === "Expired")
+return !claim.collected && !isClaimActive(claim);
     return true;
   });
 
@@ -169,7 +174,7 @@ function StudentDashboard(props) {
                         active ? "claim-badge" : "claim-badge claim-badge-expired"
                       }
                     >
-                      {active ? "✅ Active" : "❌ Expired"}
+                    {claim.collected ? "✅ Collected" : active ? "✅ Active" : "❌ Expired"}
                     </span>
                   </div>
                   <p className="claim-provider">
