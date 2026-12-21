@@ -149,7 +149,7 @@ function StudentView(props) {
           className="nav-button"
           onClick={() => props.onLogout()}
         >
-          Logout
+          📲 Logout
         </button>
       </nav>
 
