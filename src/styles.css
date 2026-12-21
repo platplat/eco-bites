@@ -331,23 +331,97 @@ html, body {
   margin: 1rem 0;
 }
 
+/* ✅ Nearly solid panel so labels and text never sit on the pattern */
 .provider-form {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 8px;
   max-width: 400px;
   margin: 20px auto 2rem auto;
   padding: 24px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid #d5e6d0;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ✅ Every normal item (title, labels, inputs, errors) takes a full row */
+.provider-form > * {
+  flex: 0 0 100%;
+  margin: 0;
+}
+
+.provider-form h3 {
+  color: #15803D;
 }
 
 .provider-form label {
   text-align: left;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #475569;
 }
 
-.provider-form input {
+/* Text, number and date boxes now match the login inputs */
+.provider-form input:not([type="checkbox"]) {
   width: 100%;
-  padding: 10px;
   box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: #0F172A;
+  background: #ffffff;
+}
+
+.provider-form input:not([type="checkbox"]):focus {
+  outline: 2px solid #15803D;
+  outline-offset: 1px;
+}
+
+/* Checkboxes stay small so the tick and text line up */
+.provider-form input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  accent-color: #15803D;
+}
+
+/* Dietary tag chips: any label that contains a checkbox */
+.provider-form > label:has(input[type="checkbox"]) {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 6px 12px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.provider-form > label:has(input[type="checkbox"]:checked) {
+  background: #DCFCE7;
+  border-color: #15803D;
+  color: #166534;
+  font-weight: 600;
+}
+
+/* Today/Tomorrow buttons line up with the labels */
+.provider-form .expiry-day-buttons {
+  justify-content: flex-start;
+}
+
+/* Submit button on its own row, centred */
+.provider-form > .submit-button {
+  flex: 0 0 auto;
+  margin: 1rem auto 0 auto;
 }
 
 .error {
