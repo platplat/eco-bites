@@ -5,7 +5,15 @@ html, body {
 }
 
 .app-container {
-  background-color: #f8fafc;
+  /* Background changed: (was background-color: #f8fafc now pale sagey green) */
+  background-color: #EEF6EA; 
+
+  /* new tiny food pattern*/
+  background-image: url("./assets/food_pattern.png");
+  background-repeat: repeat;                            
+  background-size: 100px 100px;            /* tiny food tile size. Bigger number = icons further apart and larger */
+  background-position: top left;                        
+
   color: #15803D;
   display: flex;
   flex-direction: column;
@@ -306,7 +314,18 @@ html, body {
   font-size: 0.75rem;
   border: 1px solid #e2e8f0;
 }
+/* : equal spacing for dietary tags, expires in and claim button */
+.food-card .dietary-tags {
+  margin-bottom: 0;
+}
 
+.food-card .claim-countdown {
+  margin: 0.75rem 0 0 0;
+}
+
+.food-card .claim-button {
+  margin-top: 0.75rem;
+}
 /* ProviderView styles */
 .add-drop-toggle {
   margin: 1rem 0;
